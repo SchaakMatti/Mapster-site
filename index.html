@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapster</title>
+<meta name="description" content="Mapster — live projectbeheer op de kaart voor survey- en infrastructuurteams.">
+<style>
+:root{
+  color-scheme: light;
+  --plane:#f4f4f1; --surface:#fcfcfb; --sunken:#eceae4;
+  --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
+  --line:#e1e0d9; --ring:rgba(11,11,11,.09); --shadow:rgba(11,11,11,.10);
+  --paper:#e3dfd5; --street:#fdfdfc; --streetline:#c5bfb1; --parcel:#dbd6c9; --bldg:#c9c3b4;
+  --water:#c9dce8; --green:#d8e2cd; --maplabel:#837f74;
+  --c-open:#a9a7a0; --c-toegewezen:#2a78d6; --c-bezig:#eb6834; --c-klaar:#1baf7a; --c-issue:#d03b3b;
+  --accent:#2a78d6;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --plane:#0c0c0c; --surface:#171716; --sunken:#111110;
+  --ink:#ffffff; --ink-2:#c3c2b7; --muted:#8b8a83;
+  --line:#2a2a28; --ring:rgba(255,255,255,.10); --shadow:rgba(0,0,0,.5);
+  --paper:#121211; --street:#333331; --streetline:#3f3f3c; --parcel:#1a1a19; --bldg:#242423;
+  --water:#13222c; --green:#161d15; --maplabel:#7d7a72;
+  --c-open:#6e6c66; --c-toegewezen:#3987e5; --c-bezig:#d95926; --c-klaar:#199e70; --c-issue:#e05a5a;
+  --accent:#3987e5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --plane:#0c0c0c; --surface:#171716; --sunken:#111110;
+    --ink:#ffffff; --ink-2:#c3c2b7; --muted:#8b8a83;
+    --line:#2a2a28; --ring:rgba(255,255,255,.10); --shadow:rgba(0,0,0,.5);
+    --paper:#121211; --street:#333331; --streetline:#3f3f3c; --parcel:#1a1a19; --bldg:#242423;
+    --water:#13222c; --green:#161d15; --maplabel:#7d7a72;
+    --c-open:#6e6c66; --c-toegewezen:#3987e5; --c-bezig:#d95926; --c-klaar:#199e70; --c-issue:#e05a5a;
+    --accent:#3987e5;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--plane); color:var(--ink);
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased; display:flex; flex-direction:column; align-items:center;
+}
+.wrap{width:100%; max-width:1280px; padding:26px 20px 34px; display:flex; flex-direction:column; align-items:center}
+
+/* ---------- kop ---------- */
+header{text-align:center; margin-bottom:22px; position:relative; width:100%}
+.mark{display:inline-flex; align-items:center; gap:11px; justify-content:center}
+.mark svg{width:30px;height:30px;display:block}
+.mark b{font-size:27px; font-weight:600; letter-spacing:-.025em}
+.tag{color:var(--ink-2); font-size:14.5px; margin-top:7px; letter-spacing:.005em}
+.tag .dot{color:var(--muted); margin:0 7px}
+.theme{
+  position:absolute; right:0; top:3px; background:var(--surface); color:var(--ink-2);
+  border:1px solid var(--ring); border-radius:99px; width:32px; height:32px; cursor:pointer;
+  display:grid; place-items:center; font-size:13px; line-height:1; padding:0;
+}
+.theme:hover{color:var(--ink)}
+.switch{
+  display:inline-flex; gap:4px; margin-top:16px; padding:4px; background:var(--surface);
+  border:1px solid var(--ring); border-radius:99px; box-shadow:0 8px 22px -16px var(--shadow);
+  flex-wrap:wrap; justify-content:center;
+}
+.switch button{
+  border:0; background:transparent; color:var(--ink-2); font:inherit; font-size:12.5px;
+  padding:6px 15px; border-radius:99px; cursor:pointer; white-space:nowrap;
+}
+.switch button:hover{color:var(--ink)}
+.switch button.on{background:var(--sunken); color:var(--ink); font-weight:600}
+.switchhint{font-size:11.5px; color:var(--muted); margin-top:9px; letter-spacing:.01em}
+
+/* ---------- console ---------- */
+.console{
+  width:100%; background:var(--surface); border:1px solid var(--ring); border-radius:16px;
+  box-shadow:0 18px 44px -24px var(--shadow); overflow:hidden;
+}
+.bar{
+  display:flex; align-items:center; gap:12px; padding:11px 15px; border-bottom:1px solid var(--line);
+  background:var(--surface);
+}
+.bar .proj{font-weight:600; font-size:13.5px}
+.bar .crumb{color:var(--muted); font-size:12.5px}
+.bar .spacer{flex:1}
+.live{
+  display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-2);
+  text-transform:uppercase; letter-spacing:.07em; font-weight:600;
+}
+.pulse{width:7px;height:7px;border-radius:99px;background:var(--c-klaar);box-shadow:0 0 0 0 var(--c-klaar);animation:p 2.4s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(27,175,122,.5)}70%{box-shadow:0 0 0 7px rgba(27,175,122,0)}100%{box-shadow:0 0 0 0 rgba(27,175,122,0)}}
+
+.body{display:grid; grid-template-columns:214px 1fr 214px; min-height:470px}
+@media(max-width:980px){ .body{grid-template-columns:1fr} .side{display:none} }
+.side{padding:14px; display:flex; flex-direction:column; gap:7px}
+.side.left{border-right:1px solid var(--line)}
+.side.right{border-left:1px solid var(--line)}
+.h{font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:600; margin:3px 0 6px}
+.h+.h{margin-top:14px}
+
+.sv{
+  display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:9px; cursor:pointer;
+  border:1px solid transparent; transition:background .12s,border-color .12s;
+}
+.sv:hover{background:var(--sunken)}
+.sv.on{background:var(--sunken); border-color:var(--ring)}
+.av{
+  width:25px;height:25px;border-radius:99px;display:grid;place-items:center;flex:none;
+  font-size:10.5px;font-weight:650;color:#fff;letter-spacing:.02em;
+}
+.sv .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px}
+.sv .ct{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+
+.stat{display:flex; align-items:baseline; justify-content:space-between; padding:5px 8px; border-radius:8px}
+.stat:hover{background:var(--sunken)}
+.stat .l{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.swatch{width:9px;height:9px;border-radius:2.5px;flex:none}
+.stat .v{font-variant-numeric:tabular-nums; font-weight:600; font-size:13.5px}
+
+.prog{margin:12px 2px 2px}
+.prog .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.prog .pct{font-size:25px;font-weight:600;letter-spacing:-.025em}
+.prog .sub{font-size:11.5px;color:var(--muted)}
+.track{height:6px;border-radius:99px;background:var(--sunken);overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+
+/* ---------- kaart ---------- */
+.mapbox{position:relative; background:var(--sunken); overflow:hidden}
+#map{display:block;width:100%;height:100%}
+.chips{
+  position:absolute; left:50%; transform:translateX(-50%); bottom:13px; display:flex; gap:6px;
+  background:var(--surface); border:1px solid var(--ring); border-radius:99px; padding:4px;
+  box-shadow:0 8px 24px -14px var(--shadow);
+}
+.chip{
+  border:0; background:transparent; color:var(--ink-2); font:inherit; font-size:12px;
+  padding:5px 12px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center;
+  gap:6px; white-space:nowrap;
+}
+.chip:hover{color:var(--ink)}
+.chip.on{background:var(--sunken); color:var(--ink); font-weight:600}
+.scale{
+  position:absolute; left:13px; bottom:14px; font-size:10.5px; color:var(--muted);
+  display:flex; align-items:center; gap:6px; letter-spacing:.03em;
+}
+.scale i{display:block;width:44px;height:1px;background:var(--muted);position:relative}
+.scale i::before,.scale i::after{content:'';position:absolute;width:1px;height:5px;background:var(--muted);top:-2px}
+.scale i::before{left:0}.scale i::after{right:0}
+
+.tip{
+  position:fixed; pointer-events:none; opacity:0; transform:translateY(3px); transition:opacity .1s,transform .1s;
+  background:var(--surface); border:1px solid var(--ring); border-radius:10px; padding:9px 11px;
+  box-shadow:0 14px 34px -14px var(--shadow); z-index:40; min-width:168px;
+}
+.tip .adr{font-weight:600; font-size:13px; margin-bottom:5px}
+.tip .row{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--ink-2);line-height:1.7}
+.tip .row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ---------- feed ---------- */
+.feed{border-top:1px solid var(--line); padding:9px 15px; display:flex; align-items:center; gap:11px; min-height:40px; overflow:hidden}
+.feed .h{margin:0}
+.feedline{font-size:12.5px; color:var(--ink-2); display:flex; align-items:center; gap:8px; animation:slide .4s ease}
+@keyframes slide{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:none}}
+.feedline .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px}
+
+footer{margin-top:20px; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.8}
+footer .uc{
+  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ring);border-radius:99px;
+  padding:4px 13px;color:var(--ink-2);font-size:12px;background:var(--surface);
+}
+footer a{color:inherit}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <button class="theme" id="themeBtn" aria-label="Wissel tussen licht en donker">◐</button>
+    <div class="mark">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2.6c-5 0-9.1 4-9.1 9.1 0 6.6 9.1 18 9.1 18s9.1-11.4 9.1-18c0-5-4.1-9.1-9.1-9.1z"
+              fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linejoin="round"/>
+        <circle cx="16" cy="11.6" r="3.5" fill="var(--accent)"/>
+      </svg>
+      <b>Mapster</b>
+    </div>
+    <div class="tag">Verdeel en volg veldwerk op de kaart <span class="dot">·</span> elk vakgebied, je eigen inrichting</div>
+    <div class="switch" id="switch" role="tablist" aria-label="Voorbeeldconfiguratie"></div>
+    <div class="switchhint">Zelfde platform, andere inrichting — kies maar</div>
+  </header>
+
+  <section class="console" aria-label="Voorbeeldweergave">
+    <div class="bar">
+      <span class="proj" id="projNaam">—</span>
+      <span class="crumb" id="projCrumb">—</span>
+      <span class="spacer"></span>
+      <span class="live"><i class="pulse"></i> live</span>
+    </div>
+
+    <div class="body">
+      <aside class="side left">
+        <div class="h" id="teamKop">Team</div>
+        <div id="svList"></div>
+        <div class="h">Vandaag</div>
+        <div class="stat"><span class="l" id="kpiDagLabel">Afgewerkt</span><span class="v" id="kpiDag">—</span></div>
+        <div class="stat"><span class="l">Gem. per uur</span><span class="v" id="kpiUur">—</span></div>
+      </aside>
+
+      <div class="mapbox">
+        <svg id="map" viewBox="0 0 940 560" preserveAspectRatio="xMidYMid slice" role="img"
+             aria-label="Kaart met aansluitingen per status"></svg>
+        <div class="scale"><i></i> 100 m</div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <aside class="side right">
+        <div class="h">Status</div>
+        <div id="statList"></div>
+        <div class="prog">
+          <div class="top">
+            <span class="pct" id="pct">0%</span>
+            <span class="sub">afgewerkt</span>
+          </div>
+          <div class="track" id="track"></div>
+        </div>
+        <div class="h">Planning</div>
+        <div class="stat"><span class="l">Streefdatum</span><span class="v">12 juni</span></div>
+        <div class="stat"><span class="l">Op schema</span><span class="v" id="schema">—</span></div>
+      </aside>
+    </div>
+
+    <div class="feed">
+      <span class="h">Activiteit</span>
+      <div id="feed"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="uc"><span class="pulse" style="background:var(--c-bezig);animation:none"></span> mapster.be — in opbouw</span>
+    <div style="margin-top:9px">Een voorproefje. De rest volgt. — <a href="mailto:mattias@flowfx.be">mattias@flowfx.be</a></div>
+  </footer>
+</div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+  "use strict";
+  var NS="http://www.w3.org/2000/svg";
+  function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+
+  /* deterministische ruis, zodat de kaart er elke keer hetzelfde uitziet */
+  var seed=20260601;
+  function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
+
+  /* Eén platform, per bedrijf anders ingericht. Alles hieronder is configuratie:
+     de naam van een object, de statussen, het team, de knooppunten op de kaart. */
+  var SCENARIOS=[
+    {
+      id:"ftth", tab:"Fiberuitrol",
+      project:"Deelgebied Noord", crumb:"cluster B4", eenheid:"aansluitingen",
+      teamKop:"Surveyors", kpi:"Opgemeten", hub:"POP", tracé:true,
+      team:["Dries V.","Ilse M.","Karim B.","Wouter D."],
+      status:[
+        {label:"Te doen",    col:"var(--c-open)"},
+        {label:"Toegewezen", col:"var(--c-toegewezen)"},
+        {label:"Bezig",      col:"var(--c-bezig)"},
+        {label:"Klaar",      col:"var(--c-klaar)"},
+        {label:"Aandacht",   col:"var(--c-issue)"}
+      ]
+    },
+    {
+      id:"landmeten", tab:"Landmeten",
+      project:"Verkaveling Zuidakker", crumb:"opmeting fase 2", eenheid:"meetpunten",
+      teamKop:"Landmeters", kpi:"Ingemeten", hub:"BASIS", tracé:false,
+      team:["Tom R.","Sara L.","Bjorn V.","Nele D."],
+      status:[
+        {label:"In te meten", col:"var(--c-open)"},
+        {label:"Gepland",     col:"var(--c-toegewezen)"},
+        {label:"Ingemeten",   col:"var(--c-bezig)"},
+        {label:"Gecontroleerd",col:"var(--c-klaar)"},
+        {label:"Afgekeurd",   col:"var(--c-issue)"}
+      ]
+    },
+    {
+      id:"inspectie", tab:"Inspectie",
+      project:"Wegeninspectie Centrum", crumb:"ronde 14", eenheid:"inspectiepunten",
+      teamKop:"Inspecteurs", kpi:"Geïnspecteerd", hub:"DEPOT", tracé:false,
+      team:["Marc T.","Hanne S.","Joris P.","Lies W."],
+      status:[
+        {label:"Gepland",      col:"var(--c-open)"},
+        {label:"Onderweg",     col:"var(--c-toegewezen)"},
+        {label:"Opgenomen",    col:"var(--c-bezig)"},
+        {label:"In orde",      col:"var(--c-klaar)"},
+        {label:"Herstel nodig",col:"var(--c-issue)"}
+      ]
+    },
+    {
+      id:"nuts", tab:"Nutswerken",
+      project:"Vervanging waterleiding", crumb:"lot 3", eenheid:"werkposten",
+      teamKop:"Ploegen", kpi:"Afgewerkt", hub:"WERF", tracé:true,
+      team:["Ploeg A","Ploeg B","Ploeg C","Ploeg D"],
+      status:[
+        {label:"Nog te starten", col:"var(--c-open)"},
+        {label:"Ingepland",      col:"var(--c-toegewezen)"},
+        {label:"In uitvoering",  col:"var(--c-bezig)"},
+        {label:"Opgeleverd",     col:"var(--c-klaar)"},
+        {label:"Geblokkeerd",    col:"var(--c-issue)"}
+      ]
+    }
+  ];
+  var TEAMKLEUR=["#2a78d6","#eb6834","#1baf7a","#8a63d2"];
+  var SC=SCENARIOS[0], STATUS=[], SURVEYORS=[];
+  var STRATEN=["Lindelaan","Kerkstraat","Beukendreef","Molenweg","Veldstraat","Hoogkamer","Steenweg"];
+
+  var map=document.getElementById("map"), tip=document.getElementById("tip");
+  var W=940,H=560;
+
+  /* ---------- geometrie: straten, percelen, aansluitingen ---------- */
+  var hStreets=[118,250,382,500], vStreets=[190,420,640,840];
+  var punten=[];
+
+  var gBase=el("g",{}), gBld=el("g",{}), gRoad=el("g",{}), gNet=el("g",{}),
+      gLbl=el("g",{}), gPts=el("g",{});
+  [gBase,gBld,gRoad,gNet,gLbl,gPts].forEach(function(g){map.appendChild(g);});
+
+  gBase.appendChild(el("rect",{x:0,y:0,width:W,height:H,fill:"var(--paper)"}));
+  gBase.appendChild(el("path",{d:"M0 0 H300 V58 Q180 96 0 78 Z",fill:"var(--green)"}));
+  gBase.appendChild(el("path",{d:"M840 560 V430 Q900 392 940 410 V560 Z",fill:"var(--green)"}));
+  gBase.appendChild(el("path",{d:"M0 512 Q230 480 430 528 T940 510 V560 H0 Z",fill:"var(--water)"}));
+
+  /* bouwblokken tussen de straten, met individuele huisvolumes */
+  function blok(x0,y0,x1,y1){
+    gBase.appendChild(el("rect",{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:"var(--parcel)"}));
+  }
+  var xs=[-20].concat(vStreets).concat([W+20]), ys=[-20].concat(hStreets).concat([H+20]);
+  for(var a=0;a<xs.length-1;a++) for(var b=0;b<ys.length-1;b++)
+    blok(xs[a]+13,ys[b]+13,xs[a+1]-13,ys[b+1]-13);
+
+  /* huisvolumes langs de straatkanten */
+  hStreets.forEach(function(y){
+    for(var x=16;x<W-16;x+=20+rnd()*13){
+      [-1,1].forEach(function(z){
+        if(rnd()<0.18) return;
+        var w=11+rnd()*7, d=9+rnd()*7;
+        gBld.appendChild(el("rect",{x:x,y:y+z*(14+rnd()*3)-(z<0?d:0),width:w,height:d,
+          rx:1.2,fill:"var(--bldg)"}));
+      });
+    }
+  });
+
+  /* straten: casing + wegdek */
+  function straat(d,breed){
+    gRoad.appendChild(el("path",{d:d,stroke:"var(--streetline)","stroke-width":breed+4,fill:"none","stroke-linecap":"round"}));
+    gRoad.appendChild(el("path",{d:d,stroke:"var(--street)","stroke-width":breed,fill:"none","stroke-linecap":"round"}));
+  }
+  var hPaths=[], vPaths=[];
+  hStreets.forEach(function(y,i){
+    var d="M-20 "+y+" Q"+(W/2)+" "+(y+(i%2?8:-8))+" "+(W+20)+" "+y;
+    hPaths.push(d); straat(d, i===1?16:11);
+  });
+  vStreets.forEach(function(x,i){
+    var d="M"+x+" -20 Q"+(x+(i%2?-9:9))+" "+(H/2)+" "+x+" "+(H+20);
+    straat(d, i===2?14:10);
+  });
+
+  /* straatnamen langs de horizontale assen */
+  hPaths.forEach(function(d,i){
+    var id="sp"+i;
+    var defs=el("defs",{}); var p=el("path",{id:id,d:d}); defs.appendChild(p); gLbl.appendChild(defs);
+    var t=el("text",{style:"font:600 10.5px system-ui;fill:var(--maplabel);letter-spacing:.14em"});
+    var tp=el("textPath",{href:"#"+id,startOffset:(18+i*17)+"%"});
+    tp.textContent=STRATEN[i].toUpperCase();
+    t.appendChild(tp); gLbl.appendChild(t);
+  });
+
+  /* POP en hoofdtracé */
+  var pop={x:420,y:250};
+  [ "M420 250 H190 V118",
+    "M420 250 H640 V382 H840",
+    "M420 250 V500 H190" ].forEach(function(d){
+    gNet.appendChild(el("path",{d:d,stroke:"var(--accent)","stroke-width":3.4,fill:"none",opacity:.22,
+      "stroke-linecap":"round","stroke-linejoin":"round"}));
+    gNet.appendChild(el("path",{d:d,stroke:"var(--accent)","stroke-width":1.6,fill:"none",opacity:.75,
+      "stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":"7 5"}));
+  });
+
+  /* aansluitingen langs de straten */
+  var idx=0;
+  hStreets.forEach(function(y,si){
+    for(var x=52;x<W-40;x+=32+rnd()*15){
+      [-1,1].forEach(function(zij){
+        if(rnd()<0.2) return;
+        punten.push({
+          id:idx++, x:x+rnd()*6, y:y+zij*(17.5+rnd()*3),
+          adr:STRATEN[si%STRATEN.length]+" "+(2+Math.floor(rnd()*120)),
+          st:"open", sv:null, tijd:null
+        });
+      });
+    }
+  });
+
+  /* startverdeling: realistisch gemengd. si = index in de statuslijst van de configuratie */
+  punten.forEach(function(p){
+    var r=rnd();
+    if(r<0.42){ p.si=3; p.sv=Math.floor(rnd()*4); }
+    else if(r<0.56){ p.si=2; p.sv=Math.floor(rnd()*4); }
+    else if(r<0.78){ p.si=1; p.sv=Math.floor(rnd()*4); }
+    else if(r<0.82){ p.si=4; p.sv=Math.floor(rnd()*4); }
+    else { p.si=0; p.sv=null; }
+  });
+
+  /* tekenen */
+  var nodes={};
+  punten.forEach(function(p){
+    var g=el("g",{class:"pt",style:"cursor:pointer"});
+    var halo=el("circle",{cx:p.x,cy:p.y,r:9,opacity:0});
+    var dot=el("circle",{cx:p.x,cy:p.y,r:4.1,stroke:"var(--surface)","stroke-width":1.6});
+    g.appendChild(halo); g.appendChild(dot);
+    gPts.appendChild(g);
+    nodes[p.id]={g:g,dot:dot,halo:halo};
+
+    g.addEventListener("mousemove",function(ev){ toon(ev,p); });
+    g.addEventListener("mouseleave",function(){ tip.style.opacity=0; });
+  });
+
+  /* POP-marker bovenop */
+  var gp=el("g",{});
+  gp.appendChild(el("circle",{cx:pop.x,cy:pop.y,r:16,fill:"var(--accent)",opacity:.14}));
+  gp.appendChild(el("rect",{x:pop.x-8,y:pop.y-8,width:16,height:16,rx:4,
+    fill:"var(--accent)",stroke:"var(--surface)","stroke-width":2}));
+  var hubLabel=el("text",{x:pop.x,y:pop.y-20,"text-anchor":"middle",
+    style:"font:700 10.5px system-ui;fill:var(--ink-2);letter-spacing:.1em;"+
+          "paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round"});
+  gp.appendChild(hubLabel);
+  gPts.appendChild(gp);
+
+  /* ---------- tooltip ---------- */
+  function toon(ev,p){
+    var s=STATUS[p.si];
+    tip.innerHTML='<div class="adr">'+p.adr+'</div>'+
+      '<div class="row"><span>Status</span><b style="color:'+s.col+'">'+s.label+'</b></div>'+
+      '<div class="row"><span>'+SC.teamKop.replace(/s$/,"")+'</span><b>'+(p.sv===null?"—":SURVEYORS[p.sv].naam)+'</b></div>'+
+      '<div class="row"><span>Bijgewerkt</span><b>'+(p.tijd||"vandaag")+'</b></div>';
+    tip.style.opacity=1; tip.style.transform="none";
+    var r=tip.getBoundingClientRect();
+    var x=ev.clientX+15, y=ev.clientY-r.height-13;
+    if(x+r.width>innerWidth-10) x=ev.clientX-r.width-15;
+    if(y<10) y=ev.clientY+18;
+    tip.style.left=x+"px"; tip.style.top=y+"px";
+  }
+
+  /* ---------- configuratie toepassen ---------- */
+  var actieveSv=null, actiefFilter=-1;   /* -1 = alles */
+  var svList=document.getElementById("svList"),
+      statList=document.getElementById("statList"),
+      chips=document.getElementById("chips");
+
+  function initialen(n){
+    var d=n.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean);
+    return (d[0][0]+(d[1]?d[1][0]:"")).toUpperCase();
+  }
+
+  function pasToe(sc){
+    SC=sc;
+    STATUS=sc.status;
+    SURVEYORS=sc.team.map(function(naam,i){ return {id:i,naam:naam,kleur:TEAMKLEUR[i]}; });
+    actieveSv=null; actiefFilter=-1;
+
+    document.getElementById("projNaam").textContent=sc.project;
+    document.getElementById("projCrumb").textContent="/ "+sc.crumb+" / "+punten.length+" "+sc.eenheid;
+    document.getElementById("teamKop").textContent=sc.teamKop;
+    document.getElementById("kpiDagLabel").textContent=sc.kpi;
+    hubLabel.textContent=sc.hub;
+    gNet.style.display = sc.tracé ? "" : "none";
+
+    svList.innerHTML="";
+    SURVEYORS.forEach(function(s){
+      var row=document.createElement("div"); row.className="sv";
+      row.innerHTML='<span class="av" style="background:'+s.kleur+'">'+initialen(s.naam)+'</span>'+
+                    '<span class="nm">'+s.naam+'</span><span class="ct" data-ct="'+s.id+'">0</span>';
+      row.addEventListener("click",function(){
+        actieveSv = (actieveSv===s.id)? null : s.id;
+        [].forEach.call(svList.children,function(c,i){ c.classList.toggle("on", i===actieveSv); });
+        verf();
+      });
+      svList.appendChild(row);
+    });
+
+    statList.innerHTML="";
+    STATUS.forEach(function(s,i){
+      var row=document.createElement("div"); row.className="stat";
+      row.innerHTML='<span class="l"><i class="swatch" style="background:'+s.col+'"></i>'+s.label+'</span>'+
+                    '<span class="v" data-st="'+i+'">0</span>';
+      statList.appendChild(row);
+    });
+
+    chips.innerHTML="";
+    [{i:-1,label:"Alles"}].concat(STATUS.map(function(s,i){return {i:i,label:s.label,col:s.col};}))
+      .forEach(function(c){
+        var b=document.createElement("button"); b.className="chip"+(c.i===-1?" on":"");
+        b.innerHTML=(c.col?'<i class="swatch" style="background:'+c.col+'"></i>':'')+c.label;
+        b.addEventListener("click",function(){
+          actiefFilter=c.i;
+          [].forEach.call(chips.children,function(x){x.classList.remove("on");});
+          b.classList.add("on"); verf();
+        });
+        chips.appendChild(b);
+      });
+
+    verf();
+  }
+
+  var sw=document.getElementById("switch");
+  SCENARIOS.forEach(function(sc,i){
+    var b=document.createElement("button");
+    b.textContent=sc.tab; b.className=i===0?"on":""; b.setAttribute("role","tab");
+    b.addEventListener("click",function(){
+      [].forEach.call(sw.children,function(x){x.classList.remove("on");});
+      b.classList.add("on"); pasToe(sc);
+      feed.innerHTML='<div class="feedline"><span class="t">'+klok()+'</span>'+
+                     '<span>configuratie geladen — '+sc.project.toLowerCase()+'</span></div>';
+    });
+    sw.appendChild(b);
+  });
+
+  /* ---------- render ---------- */
+  function verf(){
+    var telSt=STATUS.map(function(){return 0;}), telSv={};
+    SURVEYORS.forEach(function(s){telSv[s.id]=0;});
+
+    punten.forEach(function(p){
+      telSt[p.si]++;
+      if(p.sv!==null && p.si!==3) telSv[p.sv]++;
+      var n=nodes[p.id], col=STATUS[p.si].col;
+      var past = (actiefFilter===-1||p.si===actiefFilter) &&
+                 (actieveSv===null||p.sv===actieveSv);
+      n.dot.setAttribute("fill",col);
+      n.halo.setAttribute("fill",col);
+      n.g.setAttribute("opacity", past?1:0.17);
+      n.dot.setAttribute("r", past && (actieveSv!==null||actiefFilter!==-1) ? 5 : 4.1);
+    });
+
+    telSt.forEach(function(v,i){
+      var e=statList.querySelector('[data-st="'+i+'"]'); if(e) e.textContent=v;
+    });
+    SURVEYORS.forEach(function(s){
+      var e=svList.querySelector('[data-ct="'+s.id+'"]'); if(e) e.textContent=telSv[s.id];
+    });
+
+    var klaar=telSt[3], tot=punten.length;
+    document.getElementById("pct").textContent=Math.round(klaar/tot*100)+"%";
+    var track=document.getElementById("track"); track.innerHTML="";
+    STATUS.forEach(function(s,i){
+      if(!telSt[i])return;
+      var b=document.createElement("i");
+      b.style.width=(telSt[i]/tot*100)+"%"; b.style.background=s.col;
+      track.appendChild(b);
+    });
+    document.getElementById("kpiDag").textContent=Math.round(klaar*0.21);
+    document.getElementById("kpiUur").textContent=(klaar/tot*5.4).toFixed(1).replace(".",",");
+    document.getElementById("schema").textContent = klaar/tot>0.4 ? "ja" : "krap";
+  }
+
+  /* ---------- live ---------- */
+  var feed=document.getElementById("feed");
+  function klok(){
+    var d=new Date();
+    return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  }
+  function tik(){
+    var kand=punten.filter(function(p){return p.si<3;});
+    if(!kand.length) return;
+    var p=kand[Math.floor(Math.random()*kand.length)];
+    p.si++;
+    if(p.sv===null) p.sv=Math.floor(Math.random()*SURVEYORS.length);
+    p.tijd=klok();
+    verf();
+
+    var n=nodes[p.id];
+    n.halo.setAttribute("opacity",.42); n.dot.setAttribute("r",6.4);
+    setTimeout(function(){ n.halo.setAttribute("opacity",0); n.dot.setAttribute("r",4.1); },760);
+
+    var s=STATUS[p.si];
+    feed.innerHTML='<div class="feedline"><i class="swatch" style="background:'+s.col+'"></i>'+
+      '<span><b>'+SURVEYORS[p.sv].naam+'</b> zette '+p.adr+' op '+s.label.toLowerCase()+'</span>'+
+      '<span class="t">'+p.tijd+'</span></div>';
+  }
+
+  pasToe(SCENARIOS[0]);
+  feed.innerHTML='<div class="feedline"><span class="t">'+klok()+'</span><span>wachten op updates…</span></div>';
+  setTimeout(tik,1400);
+  setInterval(tik,3600);
+
+  /* ---------- thema ---------- */
+  var btn=document.getElementById("themeBtn");
+  try{ var t=localStorage.getItem("mapster-theme"); if(t) document.documentElement.dataset.theme=t; }catch(e){}
+  btn.addEventListener("click",function(){
+    var nu=document.documentElement.dataset.theme ||
+      (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+    var nieuw = nu==="dark"?"light":"dark";
+    document.documentElement.dataset.theme=nieuw;
+    try{ localStorage.setItem("mapster-theme",nieuw); }catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
