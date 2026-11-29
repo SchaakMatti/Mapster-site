@@ -13,23 +13,23 @@ document.documentElement.dataset.theme=t;})();
 <style>
 :root{
   color-scheme:light;
-  --plane:#f3f3f2; --glass:rgba(255,255,255,.88); --solid:#ffffff; --sunken:rgba(11,11,11,.055);
+  --plane:#f3f3f2; --glass:rgba(255,255,255,.9); --solid:#ffffff; --sunken:rgba(11,11,11,.055);
   --ink:#0d0d0d; --ink-2:#55544f; --muted:#8d8c86;
-  --line:rgba(11,11,11,.08); --ring:rgba(11,11,11,.10); --shadow:rgba(11,11,11,.22);
-  --paper:#f4f4f3; --road:#e4e4e2; --park:#e6eee0; --bldline:#d9d9d6; --maplabel:#a09f9a;
-  --b-woning:#fcfcfb; --b-appartement:#dbe7f3; --b-handel:#f6e5cf; --b-publiek:#e5dcf3; --b-bedrijf:#d9dde0;
+  --line:rgba(11,11,11,.08); --ring:rgba(11,11,11,.10); --shadow:rgba(11,11,11,.24);
+  --paper:#f5f5f4; --stoep:#ececea; --road:#dfdfdc; --park:#e3ecdc; --bldline:#d6d6d2; --maplabel:#9a9994;
+  --b-woning:#fdfdfc; --b-appartement:#dbe7f3; --b-handel:#f6e5cf; --b-publiek:#e5dcf3; --b-bedrijf:#d9dde0;
   --c-open:#a9a7a0; --c-toegewezen:#2a78d6; --c-bezig:#eb6834; --c-klaar:#1baf7a; --c-issue:#d03b3b;
-  --accent:#2a78d6;
+  --accent:#2a78d6; --tint:.075;
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --plane:#1b1b1b; --glass:rgba(22,22,22,.86); --solid:#1a1a1a; --sunken:rgba(255,255,255,.07);
+  --plane:#1b1b1b; --glass:rgba(22,22,22,.88); --solid:#1b1b1b; --sunken:rgba(255,255,255,.07);
   --ink:#ffffff; --ink-2:#c4c3bb; --muted:#8b8a83;
-  --line:rgba(255,255,255,.09); --ring:rgba(255,255,255,.12); --shadow:rgba(0,0,0,.6);
-  --paper:#272727; --road:#3b3b3b; --park:#232b22; --bldline:#2e2e2e; --maplabel:#7c7b76;
+  --line:rgba(255,255,255,.09); --ring:rgba(255,255,255,.13); --shadow:rgba(0,0,0,.65);
+  --paper:#252525; --stoep:#2d2d2d; --road:#3c3c3c; --park:#222b21; --bldline:#303030; --maplabel:#807f7a;
   --b-woning:#171717; --b-appartement:#152635; --b-handel:#33260f; --b-publiek:#261c3a; --b-bedrijf:#101214;
   --c-open:#75736d; --c-toegewezen:#3987e5; --c-bezig:#e2632e; --c-klaar:#1daa78; --c-issue:#e05a5a;
-  --accent:#3987e5;
+  --accent:#4a93ec; --tint:.11;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -39,12 +39,14 @@ body{
 }
 button{font:inherit; color:inherit}
 
-/* ---------- kaart als achtergrond ---------- */
+/* ---------- kaart ---------- */
 .map{position:fixed; inset:0; background:var(--paper)}
-#map{display:block; width:100%; height:100%; cursor:grab; user-select:none}
+#map{display:block; width:100%; height:100%; cursor:grab; user-select:none; -webkit-user-select:none}
 #map.sleep{cursor:grabbing}
-.b polygon{stroke:var(--bldline); stroke-width:.8; stroke-linejoin:round; transition:stroke .12s}
+.b{cursor:pointer}
+.b polygon{stroke:var(--bldline); stroke-width:.8; stroke-linejoin:round}
 .b:hover polygon{stroke:var(--ink-2); stroke-width:1.2}
+.b.on polygon{stroke:var(--accent); stroke-width:2.2}
 .t-woning{fill:var(--b-woning)} .t-appartement{fill:var(--b-appartement)} .t-handel{fill:var(--b-handel)}
 .t-publiek{fill:var(--b-publiek)} .t-bedrijf{fill:var(--b-bedrijf)}
 .nr{font:500 7px system-ui,sans-serif; fill:var(--maplabel); text-anchor:middle; dominant-baseline:central; pointer-events:none}
@@ -52,6 +54,22 @@ button{font:inherit; color:inherit}
   paint-order:stroke; stroke:var(--road); stroke-width:5px; stroke-linejoin:round}
 .dot{stroke:var(--solid); stroke-width:1.5; transition:r .25s, opacity .2s}
 .halo{pointer-events:none; transition:opacity .5s}
+
+.ring{fill:var(--accent); fill-opacity:var(--tint); cursor:pointer}
+.zone{fill:var(--accent); fill-opacity:0; cursor:pointer; pointer-events:all; stroke:var(--accent); stroke-width:0; stroke-linejoin:round}
+.zone.on{fill-opacity:.11; stroke-width:2}
+.rand{fill:none; stroke:var(--accent); stroke-width:1.7; stroke-dasharray:10 6; stroke-linejoin:round; stroke-linecap:round; pointer-events:none}
+.gebiedlabel{font:700 10px system-ui,sans-serif; fill:var(--accent); letter-spacing:.18em; text-anchor:middle; pointer-events:none;
+  paint-order:stroke; stroke:var(--paper); stroke-width:5px; stroke-linejoin:round}
+
+.leiding{fill:none; stroke-linecap:round; stroke-linejoin:round; pointer-events:none}
+.leiding.on{stroke-width:3.6!important; filter:drop-shadow(0 0 2.5px currentColor)}
+.aansl{fill:none; stroke-width:.55; stroke-linecap:round; opacity:.8; pointer-events:none}
+.raak{fill:none; stroke:transparent; stroke-width:4.4; cursor:pointer; pointer-events:stroke}
+.raak:hover{stroke:var(--sunken)}
+.obj{stroke:var(--solid); stroke-width:.9; pointer-events:none}
+.obj.on{stroke:var(--ink); stroke-width:1.8}
+.objraak{fill:transparent; cursor:pointer}
 
 /* ---------- kader ---------- */
 .card{
@@ -66,28 +84,22 @@ button{font:inherit; color:inherit}
 .mark b{font-size:27px; font-weight:600; letter-spacing:-.03em}
 .tag{color:var(--ink-2); font-size:13.5px; margin-top:8px; line-height:1.45}
 .tag span{color:var(--muted)}
-
 .switch{display:grid; grid-template-columns:repeat(4,auto); gap:2px; margin-top:20px; padding:3px; background:var(--sunken); border-radius:11px}
 .switch button{border:0; background:transparent; color:var(--ink-2); font-size:12px; padding:7px 2px; border-radius:8px; cursor:pointer; white-space:nowrap}
 .switch button:hover{color:var(--ink)}
 .switch button.on{background:var(--solid); color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.14)}
-
 .proj{margin-top:18px}
 .proj b{display:block; font-size:15px; font-weight:600; letter-spacing:-.01em}
 .proj small{display:block; font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--muted); letter-spacing:.02em}
-
 .prog{margin-top:14px}
 .prog .pct{font-size:40px; font-weight:600; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums}
 .prog .sub{font-size:11.5px; color:var(--muted); margin:4px 0 10px}
 .track{height:6px; border-radius:99px; background:var(--sunken); overflow:hidden; display:flex}
 .track i{display:block; height:100%; transition:width .5s}
-
 .h{font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); font-weight:600; margin:18px 0 7px;
    display:flex; align-items:center; gap:10px}
 .h::before,.h::after{content:""; flex:1; height:1px; background:var(--line)}
-
-.rows{display:grid; gap:2px}
-.rows.two{grid-template-columns:1fr 1fr; gap:4px}
+.rows{display:grid; grid-template-columns:1fr 1fr; gap:4px}
 .row{
   display:flex; align-items:center; gap:9px; width:100%; padding:6px 9px; border-radius:9px; cursor:pointer;
   border:1px solid transparent; background:transparent; text-align:left; font-size:13px; color:var(--ink-2);
@@ -97,8 +109,7 @@ button{font:inherit; color:inherit}
 .row .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .row .v{font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink); font-size:12.5px}
 .swatch{width:9px; height:9px; border-radius:99px; flex:none; display:inline-block}
-.av{width:22px; height:22px; border-radius:99px; display:grid; place-items:center; flex:none; font-size:9.5px; font-weight:700; color:#fff}
-
+.av{width:22px; height:22px; border-radius:99px; display:inline-grid; place-items:center; flex:none; font-size:9.5px; font-weight:700; color:#fff}
 .feed{margin-top:16px; padding:9px 12px; border-radius:10px; background:var(--sunken); min-height:38px;
   display:flex; align-items:center; justify-content:center; overflow:hidden}
 .feedline{font-size:12px; color:var(--ink-2); display:flex; align-items:center; gap:8px; min-width:0; animation:slide .4s ease}
@@ -106,13 +117,12 @@ button{font:inherit; color:inherit}
 .feedline b{color:var(--ink); font-weight:600}
 .feedline .t{color:var(--muted); font-variant-numeric:tabular-nums; font-size:11px; flex:none}
 @keyframes slide{from{opacity:0; transform:translateY(5px)}to{opacity:1; transform:none}}
-
 .foot{margin-top:14px; font-size:11.5px; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap}
 .foot a{color:inherit}
 .pulse{width:7px; height:7px; border-radius:99px; background:var(--c-bezig); display:inline-block; animation:p 2.4s infinite}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(235,104,52,.5)}70%{box-shadow:0 0 0 7px rgba(235,104,52,0)}100%{box-shadow:0 0 0 0 rgba(235,104,52,0)}}
 
-/* ---------- zwevende knoppen ---------- */
+/* ---------- zwevende bediening ---------- */
 .tools{position:absolute; right:16px; top:16px; display:grid; gap:6px}
 .tools button{
   width:34px; height:34px; border-radius:9px; border:1px solid var(--ring); background:var(--glass);
@@ -130,45 +140,53 @@ button{font:inherit; color:inherit}
 .legend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
 .legend i{width:11px; height:11px; border-radius:3px; border:1px solid var(--muted); display:inline-block}
 .legend em{font-style:normal; font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); font-weight:600}
-.legend button{border:0; background:none; padding:0; cursor:pointer; font-size:11.5px; color:var(--ink-2); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; opacity:.38}
+.legend button{border:0; background:none; padding:0; cursor:pointer; font-size:11.5px; color:var(--ink-2); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; opacity:.36}
 .legend button.on{opacity:1}
 .legend button:hover{color:var(--ink)}
 .legend button i{width:14px; height:3px; border:0; border-radius:2px}
-.leiding{fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; opacity:.85; pointer-events:none; transition:stroke-width .15s}
-.leiding.on{stroke-width:4; opacity:1; filter:drop-shadow(0 0 3px currentColor)}
-.raak{fill:none; stroke:transparent; stroke-width:5; cursor:pointer; pointer-events:stroke}
-.raak:hover{stroke:var(--sunken)}
-.sel{
-  position:absolute; right:62px; top:16px; width:262px; padding:13px 15px 11px; border-radius:14px;
-  background:var(--glass); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-  border:1px solid var(--ring); box-shadow:0 20px 44px -22px var(--shadow); animation:slide .25s ease;
-}
-.sel .adr{font-weight:600; font-size:14px; margin-bottom:7px; display:flex; align-items:center; gap:9px}
-.sel .streep{width:18px; height:4px; border-radius:2px; display:inline-block}
-.sel .r{display:flex; justify-content:space-between; gap:14px; font-size:12px; color:var(--ink-2); line-height:1.85}
-.sel .r b{color:var(--ink); font-weight:600; text-align:right}
-.sel .geen{font-size:11px; color:var(--muted); margin-top:6px}
-.sel button{position:absolute; right:9px; top:8px; border:0; background:none; cursor:pointer; font-size:17px; line-height:1; color:var(--muted); padding:4px}
-.sel button:hover{color:var(--ink)}
 
 .tip{
-  position:fixed; pointer-events:none; opacity:0; transform:translateY(3px); transition:opacity .1s, transform .1s;
-  background:var(--solid); border:1px solid var(--ring); border-radius:10px; padding:9px 11px;
-  box-shadow:0 14px 34px -14px var(--shadow); z-index:40; min-width:176px;
+  position:fixed; pointer-events:none; opacity:0; transition:opacity .1s; white-space:nowrap;
+  background:var(--ink); color:var(--solid); border-radius:7px; padding:4px 9px; font-size:11.5px; font-weight:500; z-index:40;
 }
-.tip .adr{font-weight:600; font-size:13px; margin-bottom:5px}
-.tip .r{display:flex; justify-content:space-between; gap:16px; font-size:12px; color:var(--ink-2); line-height:1.7}
-.tip .r b{color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums}
-.tip .geen{font-size:12px; color:var(--muted)}
+.tip span{opacity:.62; margin-left:7px; font-weight:400}
 
-/* ---------- gsm: kaart bovenaan, kader schuift erover ---------- */
+/* ---------- venster bij een selectie ---------- */
+.pop{
+  position:fixed; z-index:30; width:292px; padding:14px 16px 12px; border-radius:14px; text-align:left;
+  background:var(--glass); -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3);
+  border:1px solid var(--ring); box-shadow:0 24px 54px -22px var(--shadow); --px:50%;
+}
+.pop.nieuw{animation:slide .22s ease}
+.pop .pijl{position:absolute; left:var(--px); bottom:-6px; width:11px; height:11px; margin-left:-6px; transform:rotate(45deg);
+  background:var(--solid); border-right:1px solid var(--ring); border-bottom:1px solid var(--ring)}
+.pop.onder .pijl{bottom:auto; top:-6px; border:0; border-left:1px solid var(--ring); border-top:1px solid var(--ring)}
+.pop .x{position:absolute; right:9px; top:8px; border:0; background:none; cursor:pointer; font-size:17px; line-height:1; color:var(--muted); padding:4px}
+.pop .x:hover{color:var(--ink)}
+.pop .soort{font-size:9.5px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); font-weight:600}
+.pop .titel{font-weight:600; font-size:15px; letter-spacing:-.01em; margin:1px 22px 8px 0; display:flex; align-items:center; gap:9px}
+.pop .streep{width:18px; height:4px; border-radius:2px; display:inline-block; flex:none}
+.pop .badges{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:9px}
+.badge{display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:600; padding:2px 9px; border-radius:99px; background:var(--sunken); color:var(--ink-2)}
+.pop .r{display:flex; justify-content:space-between; align-items:center; gap:14px; font-size:12px; color:var(--ink-2); line-height:1.9}
+.pop .r b{color:var(--ink); font-weight:600; text-align:right; display:inline-flex; align-items:center; gap:7px; font-variant-numeric:tabular-nums}
+.pop .r .av{width:18px; height:18px; font-size:8px}
+.pop .stap{display:grid; grid-template-columns:repeat(4,1fr); gap:3px; margin:2px 0 4px}
+.pop .stap i{height:4px; border-radius:2px; background:var(--sunken)}
+.pop .stapt{font-size:11px; color:var(--muted); margin-bottom:8px}
+.pop .let{font-size:11.5px; color:var(--c-issue); background:var(--sunken); border-radius:8px; padding:6px 9px; margin:2px 0 8px}
+.pop .track{margin:4px 0 9px}
+.pop .voet{font-size:10.5px; color:var(--muted); margin-top:7px; padding-top:7px; border-top:1px solid var(--line)}
+
+/* ---------- gsm ---------- */
 @media(max-width:760px){
   body{overflow:auto}
   .map{bottom:auto; height:58vh}
   .card{position:relative; left:auto; top:auto; transform:none; width:auto; max-height:none; margin:50vh 12px 14px; padding:24px 18px 14px}
   .dock,.tools .z{display:none}
-  .sel{position:fixed; z-index:6; left:12px; right:58px; top:12px; width:auto}
   .tools{position:fixed; z-index:5}
+  .pop{left:12px!important; right:58px; top:12px!important; width:auto}
+  .pop .pijl{display:none}
 }
 @media(max-height:760px) and (min-width:761px){
   .card{padding-top:20px}
@@ -181,7 +199,7 @@ button{font:inherit; color:inherit}
 
 <div class="map">
   <svg id="map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img"
-       aria-label="Voorbeeldkaart met gebouwen, leidingen en werkpunten per status"></svg>
+       aria-label="Voorbeeldkaart met een projectgebied, leidingen, gebouwen en werkpunten per status"></svg>
 </div>
 
 <main class="card">
@@ -206,10 +224,10 @@ button{font:inherit; color:inherit}
   </div>
 
   <div class="h">Status</div>
-  <div class="rows two" id="statList"></div>
+  <div class="rows" id="statList"></div>
 
   <div class="h" id="teamKop">Team</div>
-  <div class="rows two" id="svList"></div>
+  <div class="rows" id="svList"></div>
 
   <div class="feed" id="feed"></div>
 
@@ -228,7 +246,7 @@ button{font:inherit; color:inherit}
   <div class="legend" id="lagen" aria-label="Leidingen aan of uit"></div>
   <div class="legend" id="legend" aria-label="Gebouwtype"></div>
 </div>
-<aside class="sel" id="sel" hidden></aside>
+<div class="pop" id="pop" hidden><button class="x" id="popX" aria-label="Sluiten">×</button><div id="popBody"></div><i class="pijl"></i></div>
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
@@ -236,89 +254,87 @@ button{font:inherit; color:inherit}
   "use strict";
   var NS="http://www.w3.org/2000/svg";
   function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+  function klem(v,a,b){return Math.max(a,Math.min(b,v));}
 
   /* deterministische ruis: de kaart ziet er elke keer hetzelfde uit */
-  var seed=20260601;
+  var seed=20261129;
   function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
 
   /* ======================================================================
      CONFIGURATIE — één platform, per bedrijf anders ingericht
      ====================================================================== */
+  var S5=["var(--c-open)","var(--c-toegewezen)","var(--c-bezig)","var(--c-klaar)","var(--c-issue)"];
+  function st(l){return l.map(function(x,i){return {label:x,col:S5[i]};});}
   var SCENARIOS=[
-    { tab:"Fiberuitrol", project:"Deelgebied Noord", crumb:"cluster B4", eenheid:"aansluitingen",
-      teamKop:"Surveyors", rol:"Surveyor",
-      team:["Dries V.","Ilse M.","Karim B.","Wouter D."],
-      status:[{label:"Te doen",col:"var(--c-open)"},{label:"Toegewezen",col:"var(--c-toegewezen)"},
-              {label:"Bezig",col:"var(--c-bezig)"},{label:"Klaar",col:"var(--c-klaar)"},
-              {label:"Aandacht",col:"var(--c-issue)"}] },
-    { tab:"Landmeten", project:"Verkaveling Zuidakker", crumb:"opmeting fase 2", eenheid:"meetpunten",
-      teamKop:"Landmeters", rol:"Landmeter",
-      team:["Tom R.","Sara L.","Bjorn V.","Nele D."],
-      status:[{label:"In te meten",col:"var(--c-open)"},{label:"Gepland",col:"var(--c-toegewezen)"},
-              {label:"Ingemeten",col:"var(--c-bezig)"},{label:"Gecontroleerd",col:"var(--c-klaar)"},
-              {label:"Afgekeurd",col:"var(--c-issue)"}] },
-    { tab:"Inspectie", project:"Wegeninspectie Centrum", crumb:"ronde 14", eenheid:"inspectiepunten",
-      teamKop:"Inspecteurs", rol:"Inspecteur",
-      team:["Marc T.","Hanne S.","Joris P.","Lies W."],
-      status:[{label:"Gepland",col:"var(--c-open)"},{label:"Onderweg",col:"var(--c-toegewezen)"},
-              {label:"Opgenomen",col:"var(--c-bezig)"},{label:"In orde",col:"var(--c-klaar)"},
-              {label:"Herstel nodig",col:"var(--c-issue)"}] },
-    { tab:"Nutswerken", project:"Vervanging waterleiding", crumb:"lot 3", eenheid:"werkposten",
-      teamKop:"Ploegen", rol:"Ploeg",
+    { tab:"Nutswerken", project:"Vervanging waterleiding", crumb:"lot 3", eenheid:"werkposten", een:"Werkpost",
+      teamKop:"Ploegen", rol:"Ploeg", lagen:["riool","water","gas","tel","elek"],
       team:["Ploeg A","Ploeg B","Ploeg C","Ploeg D"],
-      status:[{label:"Nog te starten",col:"var(--c-open)"},{label:"Ingepland",col:"var(--c-toegewezen)"},
-              {label:"In uitvoering",col:"var(--c-bezig)"},{label:"Opgeleverd",col:"var(--c-klaar)"},
-              {label:"Geblokkeerd",col:"var(--c-issue)"}] }
+      status:st(["Nog te starten","Ingepland","In uitvoering","Opgeleverd","Geblokkeerd"]) },
+    { tab:"Landmeten", project:"Verkaveling Zuidakker", crumb:"opmeting fase 2", eenheid:"meetpunten", een:"Meetpunt",
+      teamKop:"Landmeters", rol:"Landmeter", lagen:[],
+      team:["Tom R.","Sara L.","Bjorn V.","Nele D."],
+      status:st(["In te meten","Gepland","Ingemeten","Gecontroleerd","Afgekeurd"]) },
+    { tab:"Inspectie", project:"Wegeninspectie Centrum", crumb:"ronde 14", eenheid:"inspectiepunten", een:"Inspectiepunt",
+      teamKop:"Inspecteurs", rol:"Inspecteur", lagen:["riool"],
+      team:["Marc T.","Hanne S.","Joris P.","Lies W."],
+      status:st(["Gepland","Onderweg","Opgenomen","In orde","Herstel nodig"]) },
+    { tab:"Fiberuitrol", project:"Deelgebied Noord", crumb:"cluster B4", eenheid:"aansluitingen", een:"Aansluiting",
+      teamKop:"Surveyors", rol:"Surveyor", lagen:["tel","elek"],
+      team:["Dries V.","Ilse M.","Karim B.","Wouter D."],
+      status:st(["Te doen","Toegewezen","Bezig","Klaar","Aandacht"]) }
   ];
   var TEAMKLEUR=["#2a78d6","#eb6834","#1baf7a","#8a63d2"];
   var TYPES={woning:"Woning",appartement:"Appartement",handel:"Handel",publiek:"Publiek",bedrijf:"Bedrijf"};
+  var MELDING=["Geen toegang tot het perceel","Bewoner afwezig","Hindernis ter plaatse","Gegevens onvolledig"];
+  var EERDER=["vandaag 08:40","gisteren 15:12","gisteren 10:47","maandag 13:05","vrijdag 09:31"];
 
-  /* stratenplan: naam, breedte, knikpunten, posities van het label (% langs de straat) */
-  var W=1600,H=1000, CENTRUM=[820,470];
+  /* leidingen in KLIP-stijl. Volgorde = tekenvolgorde (onderste eerst) */
+  var THEMAS=[
+    {id:"riool",naam:"Riolering",    col:"#a257c9",dik:1.7, beheer:"Rioolbeheerder",            soort:"Gravitaire leiding", mat:"Beton Ø400",   diepte:"2,2 m"},
+    {id:"water",naam:"Drinkwater",   col:"#2f86e0",dik:1.25,beheer:"Watermaatschappij",         soort:"Distributieleiding", mat:"PVC Ø160",     diepte:"1,1 m"},
+    {id:"gas",  naam:"Aardgas",      col:"#dba400",dik:1.25,beheer:"Gasnetbeheerder",           soort:"Lagedruk",           mat:"PE Ø110",      diepte:"0,9 m"},
+    {id:"tel",  naam:"Telecom",      col:"#1fa45c",dik:1.05,beheer:"Telecomoperator",           soort:"Wachtbuis",          mat:"HDPE Ø50",     diepte:"0,6 m"},
+    {id:"elek", naam:"Elektriciteit",col:"#de403b",dik:1.05,beheer:"Netbeheerder elektriciteit",soort:"Laagspanning",       mat:"EAXVB 4×150",  diepte:"0,7 m"}
+  ];
+  var T={}; THEMAS.forEach(function(t){T[t.id]=t;});
+
+  /* stratenplan en projectgebied */
+  var W=1600,H=1000, STOEP=5, M_PER_E=0.45;
+  var A=[820,470], B=[1330,389], C=[1400,681], NW=[762,195], NE=[1297,210], SE=[1412,780], SW=[871,760];
   var STREETS=[
-    {n:"Lindelaan",  w:22,p:[[-100,170],[820,470],[1700,790]],                 lab:[34,77]},
-    {n:"Kerkstraat", w:20,p:[[700,-100],[820,470],[930,1100]],                 lab:[21,80]},
-    {n:"Molenweg",   w:18,p:[[820,470],[1700,330]],                            lab:[30]},
-    {n:"Veldstraat", w:18,p:[[-100,960],[820,470]],                            lab:[66]},
-    {n:"Beukendreef",w:16,p:[[1240,-100],[1330,389],[1400,681],[1450,1100]],   lab:[22,86]},
-    {n:"Hoogkamer",  w:14,p:[[300,-100],[380,326]],                            lab:[52]},
-    {n:"Steenweg",   w:14,p:[[400,694],[470,1100]],                            lab:[40]}
+    {n:"Lindelaan",   w:22,p:[[-100,170],A,[1700,790]],                 lab:[36,62,88]},
+    {n:"Kerkstraat",  w:20,p:[[700,-100],A,[930,1100]],                 lab:[36,70]},
+    {n:"Molenweg",    w:18,p:[A,[1700,330]],                            lab:[40]},
+    {n:"Veldstraat",  w:18,p:[[-100,960],A],                            lab:[72]},
+    {n:"Beukendreef", w:16,p:[[1240,-100],B,C,[1450,1100]],             lab:[32,55,82]},
+    {n:"Hoogkamer",   w:14,p:[NW,NE],                                   lab:[50]},
+    {n:"Akkerstraat", w:14,p:[SW,SE],                                   lab:[50]},
+    {n:"Dorpsstraat", w:14,p:[[300,-100],[380,326]],                    lab:[55]},
+    {n:"Steenweg",    w:14,p:[[400,694],[470,1100]],                    lab:[35]}
   ];
   var PARK=[[1010,500],[1240,462],[1290,585],[1080,530]];
-
-  /* leidingen in KLIP-stijl: per thema een kleur, een plaats in de straat en de straten waar ze ligt */
-  var THEMAS=[
-    {id:"elek", naam:"Elektriciteit",col:"#d8403c",off: 7.5,beheer:"Netbeheerder elektriciteit",soort:"Laagspanning",    mat:"EAXVB 4×150",diepte:"0,7 m",str:[0,1,2,3,4,5,6]},
-    {id:"gas",  naam:"Aardgas",      col:"#dfae00",off:-4,  beheer:"Gasnetbeheerder",           soort:"Lagedruk",        mat:"PE Ø110",    diepte:"0,9 m",str:[0,1,2,4]},
-    {id:"water",naam:"Drinkwater",   col:"#2f86e0",off: 4,  beheer:"Watermaatschappij",         soort:"Distributieleiding",mat:"PVC Ø160", diepte:"1,1 m",str:[0,1,2,3,4,6]},
-    {id:"tel",  naam:"Telecom",      col:"#22a35a",off:-7.5,beheer:"Telecomoperator",           soort:"Wachtbuis",       mat:"HDPE Ø50",   diepte:"0,6 m",str:[0,1,3,4,6]},
-    {id:"riool",naam:"Riolering",    col:"#a8683f",off: 0,  beheer:"Rioolbeheerder",            soort:"Gravitaire leiding",mat:"Beton Ø400",diepte:"2,2 m",str:[0,1,2,3]}
+  var GEBIED=[NW,NE,B,C,SE,SW,A];
+  /* mix = aandeel per status (zelfde volgorde als de statuslijst) */
+  var ZONES=[
+    {naam:"Zone Noord", p:[NW,NE,B,A],  mix:[.04,.08,.10,.74,.04]},
+    {naam:"Zone Midden",p:[A,B,C],      mix:[.12,.30,.30,.22,.06]},
+    {naam:"Zone Zuid",  p:[A,C,SE,SW],  mix:[.52,.34,.08,.04,.02]}
   ];
 
   /* ======================================================================
-     KAART OPBOUWEN
+     MEETKUNDE
      ====================================================================== */
-  var map=document.getElementById("map"), tip=document.getElementById("tip");
-  var gBase=el("g",{}), gRoad=el("g",{}), gNet=el("g",{}),
-      gLbl=el("g",{}), gBld=el("g",{}), gTop=el("g",{"pointer-events":"none"});
-  [gBase,gRoad,gNet,gLbl,gBld,gTop].forEach(function(g){map.appendChild(g);});
-
-  gBase.appendChild(el("rect",{x:-200,y:-200,width:W+400,height:H+400,fill:"var(--paper)"}));
-  gBase.appendChild(el("polygon",{points:PARK.join(" "),fill:"var(--park)",stroke:"var(--park)",
-    "stroke-width":14,"stroke-linejoin":"round"}));
-
-  /* --- botsingen: rechthoeken onder een hoek, via scheidende assen --- */
   function rect(cx,cy,ux,uy,l,d){
     var hx=ux*l/2,hy=uy*l/2,nx=-uy*d/2,ny=ux*d/2;
     return [[cx-hx-nx,cy-hy-ny],[cx+hx-nx,cy+hy-ny],[cx+hx+nx,cy+hy+ny],[cx-hx+nx,cy-hy+ny]];
   }
   function proj(P,ax,ay){var mn=1e9,mx=-1e9;for(var i=0;i<P.length;i++){var v=P[i][0]*ax+P[i][1]*ay;if(v<mn)mn=v;if(v>mx)mx=v;}return [mn,mx];}
-  function raakt(A,B){
-    var S=[A,B];
+  function raakt(P,Q){
+    var S=[P,Q];
     for(var k=0;k<2;k++){var q=S[k];
       for(var i=0;i<q.length;i++){
         var a=q[i],b=q[(i+1)%q.length],ax=a[1]-b[1],ay=b[0]-a[0];
-        var r1=proj(A,ax,ay),r2=proj(B,ax,ay);
+        var r1=proj(P,ax,ay),r2=proj(Q,ax,ay);
         if(r1[1]<=r2[0]||r2[1]<=r1[0]) return false;
       }}
     return true;
@@ -342,81 +358,78 @@ button{font:inherit; color:inherit}
   }
   function afstSeg(px,py,a,b){
     var dx=b[0]-a[0],dy=b[1]-a[1],t=((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy);
-    t=Math.max(0,Math.min(1,t));
+    t=klem(t,0,1);
     return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy);
   }
-
-  /* --- straten --- */
-  blokkeer(PARK,null);
-  STREETS.forEach(function(s,si){
-    var d="M"+s.p.map(function(q){return q[0]+" "+q[1];}).join(" L");
-    gRoad.appendChild(el("path",{d:d,stroke:"var(--road)","stroke-width":s.w,fill:"none",
-      "stroke-linecap":"round","stroke-linejoin":"round"}));
-    for(var k=0;k<s.p.length-1;k++){
-      var a=s.p[k],b=s.p[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
-      blokkeer(rect((a[0]+b[0])/2,(a[1]+b[1])/2,(b[0]-a[0])/L,(b[1]-a[1])/L,L+s.w,s.w+5),null);
+  function inPoly(P,x,y){
+    var c=false;
+    for(var i=0,j=P.length-1;i<P.length;j=i++){
+      var a=P[i],b=P[j];
+      if((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) c=!c;
     }
-    var defs=el("defs",{}); defs.appendChild(el("path",{id:"sp"+si,d:d})); gLbl.appendChild(defs);
+    return c;
+  }
+  /* gesloten veelhoek naar buiten verschuiven */
+  function verruim(P,o){
+    var n=P.length, opp=0, i;
+    for(i=0;i<n;i++){var p=P[i],q=P[(i+1)%n]; opp+=p[0]*q[1]-q[0]*p[1];}
+    var sg=opp>0?1:-1;
+    function nrm(a,b){var L=Math.hypot(b[0]-a[0],b[1]-a[1]);return [sg*(b[1]-a[1])/L,-sg*(b[0]-a[0])/L];}
+    return P.map(function(c,i){
+      var n1=nrm(P[(i+n-1)%n],c), n2=nrm(c,P[(i+1)%n]);
+      var mx=n1[0]+n2[0], my=n1[1]+n2[1], L=Math.hypot(mx,my); mx/=L; my/=L;
+      var k=o/(mx*n1[0]+my*n1[1]);
+      return [c[0]+mx*k,c[1]+my*k];
+    });
+  }
+  function seg(s,k){
+    var a=s.p[k],b=s.p[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L;
+    return {a:a,L:L,ux:ux,uy:uy,nx:-uy,ny:ux};
+  }
+  function op(g,t,o){return [g.a[0]+g.ux*t+g.nx*o, g.a[1]+g.uy*t+g.ny*o];}
+  function pad(P){return "M"+P.map(function(q){return q[0].toFixed(1)+" "+q[1].toFixed(1);}).join(" L");}
+  function punten2(P){return P.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ");}
+
+  var RUIM=verruim(GEBIED,64);
+
+  /* ======================================================================
+     KAART OPBOUWEN
+     ====================================================================== */
+  var map=document.getElementById("map"), tip=document.getElementById("tip");
+  var sleept=false;
+  var gBase=el("g",{}), gRoad=el("g",{}), gGebied=el("g",{}), gNet=el("g",{}),
+      gLbl=el("g",{}), gBld=el("g",{}), gTop=el("g",{"pointer-events":"none"});
+  [gBase,gRoad,gGebied,gNet,gLbl,gBld,gTop].forEach(function(g){map.appendChild(g);});
+
+  var defs=el("defs",{}), knip=el("clipPath",{id:"knip"});
+  knip.appendChild(el("polygon",{points:punten2(RUIM)})); defs.appendChild(knip); map.appendChild(defs);
+
+  gBase.appendChild(el("rect",{x:-300,y:-300,width:W+600,height:H+600,fill:"var(--paper)"}));
+  gBase.appendChild(el("polygon",{points:punten2(PARK),fill:"var(--park)",stroke:"var(--park)",
+    "stroke-width":14,"stroke-linejoin":"round"}));
+
+  /* --- straten: voetpad + rijweg --- */
+  blokkeer(PARK,null);
+  var gStoep=el("g",{}), gWeg=el("g",{}); gRoad.appendChild(gStoep); gRoad.appendChild(gWeg);
+  STREETS.forEach(function(s,si){
+    var d=pad(s.p);
+    gStoep.appendChild(el("path",{d:d,stroke:"var(--stoep)","stroke-width":s.w+2*STOEP,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"}));
+    gWeg.appendChild(el("path",{d:d,stroke:"var(--road)","stroke-width":s.w,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"}));
+    for(var k=0;k<s.p.length-1;k++){
+      var g=seg(s,k);
+      blokkeer(rect(g.a[0]+g.ux*g.L/2,g.a[1]+g.uy*g.L/2,g.ux,g.uy,g.L+s.w,s.w+2*STOEP+3.5),null);
+    }
+    defs.appendChild(el("path",{id:"sp"+si,d:d}));
     s.lab.forEach(function(off){
       var t=el("text",{class:"straat"}), tp=el("textPath",{href:"#sp"+si,startOffset:off+"%"});
       tp.textContent=s.n.toUpperCase(); t.appendChild(tp); gLbl.appendChild(t);
     });
   });
 
-  /* --- leidingen: evenwijdig aan de straatas, selecteerbaar --- */
-  function schuif(p,o){
-    function nrm(a,b){var L=Math.hypot(b[0]-a[0],b[1]-a[1]);return [-(b[1]-a[1])/L,(b[0]-a[0])/L];}
-    return p.map(function(q,i){
-      var n1=nrm(p[Math.max(i-1,0)],p[Math.max(i,1)]), n2=nrm(p[Math.min(i,p.length-2)],p[Math.min(i+1,p.length-1)]);
-      var mx=n1[0]+n2[0], my=n1[1]+n2[1], L=Math.hypot(mx,my); mx/=L; my/=L;
-      var k=o/(mx*n1[0]+my*n1[1]);
-      return [q[0]+mx*k,q[1]+my*k];
-    });
-  }
-  var leidingen=[], gekozen=null;
-  THEMAS.forEach(function(th){
-    th.g=el("g",{}); gNet.appendChild(th.g);
-    th.str.forEach(function(si,k){
-      var s=STREETS[si], p=schuif(s.p,th.off), len=0;
-      for(var i=0;i<p.length-1;i++) len+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);
-      var d="M"+p.map(function(q){return q[0].toFixed(1)+" "+q[1].toFixed(1);}).join(" L");
-      var L={th:th,straat:s.n,len:Math.round(len*.45),ref:th.id.toUpperCase()+"-"+(1041+si*37+k*5)};
-      L.lijn=el("path",{class:"leiding",d:d,stroke:th.col});
-      L.raak=el("path",{class:"raak",d:d});
-      L.raak.addEventListener("mousemove",function(ev){
-        if(sleept) return;
-        zetTip(ev,'<div class="adr">'+th.naam+'</div><div class="r"><span>'+s.n+'</span><b>'+L.len+' m</b></div><div class="geen">Klik voor details</div>');
-      });
-      L.raak.addEventListener("mouseleave",function(){tip.style.opacity=0;});
-      L.raak.addEventListener("click",function(ev){ev.stopPropagation(); if(!sleept) kies(L);});
-      th.g.appendChild(L.lijn); th.g.appendChild(L.raak); leidingen.push(L);
-    });
-  });
-  var sel=document.getElementById("sel");
-  function kies(L){
-    if(gekozen) gekozen.lijn.classList.remove("on");
-    gekozen=(L===gekozen)?null:L;
-    if(!gekozen){sel.hidden=true;return;}
-    L.lijn.classList.add("on"); tip.style.opacity=0;
-    sel.innerHTML='<button id="selX" aria-label="Sluiten">×</button>'+
-      '<div class="adr"><i class="streep" style="background:'+L.th.col+'"></i>'+L.th.naam+'</div>'+
-      '<div class="r"><span>Referentie</span><b>'+L.ref+'</b></div>'+
-      '<div class="r"><span>Straat</span><b>'+L.straat+'</b></div>'+
-      '<div class="r"><span>Beheerder</span><b>'+L.th.beheer+'</b></div>'+
-      '<div class="r"><span>Soort</span><b>'+L.th.soort+'</b></div>'+
-      '<div class="r"><span>Materiaal</span><b>'+L.th.mat+'</b></div>'+
-      '<div class="r"><span>Diepte</span><b>'+L.th.diepte+'</b></div>'+
-      '<div class="r"><span>Lengte</span><b>'+L.len+' m</b></div>'+
-      '<div class="geen">Voorbeelddata</div>';
-    sel.hidden=false;
-    document.getElementById("selX").addEventListener("click",function(){kies(L);});
-  }
-  map.addEventListener("click",function(){ if(gekozen&&!sleept) kies(gekozen); });
-
   /* --- gebouwen: rijwoningen langs elke straatkant --- */
   var gebouwen=[];
   function kiesType(cx,cy){
-    var r=rnd(), centrum=Math.hypot(cx-CENTRUM[0],cy-CENTRUM[1])<230;
+    var r=rnd(), centrum=Math.hypot(cx-A[0],cy-A[1])<230;
     if(centrum) return r<.36?"handel":r<.52?"appartement":r<.58?"publiek":"woning";
     return r<.07?"handel":r<.16?"appartement":r<.19?"publiek":r<.215?"bedrijf":"woning";
   }
@@ -424,27 +437,27 @@ button{font:inherit; color:inherit}
     var g={id:gebouwen.length,polys:polys,cx:cx,cy:cy,adr:adr,type:type,nr:nr,breed:breed,punt:false};
     gebouwen.push(g); return g;
   }
-  STREETS.forEach(function(s){
+  STREETS.forEach(function(s,si){
     var nr=[-1,0];
     for(var k=0;k<s.p.length-1;k++){
-      var a=s.p[k],b=s.p[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),
-          ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,nx=-uy,ny=ux;
+      var G=seg(s,k);
       for(var zi=0;zi<2;zi++){
         var z=zi?-1:1, t=4+rnd()*12;
-        while(t<L-10){
-          var fw=14+rnd()*11, d=26+rnd()*22, sb=s.w/2+3.5;
+        while(t<G.L-10){
+          var fw=14+rnd()*11, d=26+rnd()*22, sb=s.w/2+STOEP+2.5;
           if(rnd()<0.07) t+=8+rnd()*18;
-          var m=t+fw/2, cx=a[0]+ux*m+nx*z*(sb+d/2), cy=a[1]+uy*m+ny*z*(sb+d/2);
+          var m=t+fw/2, c=op(G,m,z*(sb+d/2));
           nr[zi]+=2; t+=fw;
-          if(cx<-30||cx>W+30||cy<-30||cy>H+30) continue;
-          if(!vrij(rect(cx,cy,ux,uy,fw-.6,d),null)) continue;
-          var g=voegToe([rect(cx,cy,ux,uy,fw,d)],cx,cy,s.n+" "+nr[zi],kiesType(cx,cy),nr[zi],fw);
-          blokkeer(rect(cx,cy,ux,uy,fw,d),g.id);
+          if(c[0]<-30||c[0]>W+30||c[1]<-30||c[1]>H+30) continue;
+          if(!vrij(rect(c[0],c[1],G.ux,G.uy,fw-.6,d),null)) continue;
+          var g=voegToe([rect(c[0],c[1],G.ux,G.uy,fw,d)],c[0],c[1],s.n+" "+nr[zi],kiesType(c[0],c[1]),nr[zi],fw);
+          g.huis={si:si,G:G,m:m,z:z,fw:fw};
+          blokkeer(rect(c[0],c[1],G.ux,G.uy,fw,d),g.id);
           if(rnd()<0.5){                       /* achterbouw */
             var aw=fw*(.45+rnd()*.4), ad=7+rnd()*15, off=(rnd()<.5?-1:1)*(fw-aw)/2,
-                ax=cx+ux*off+nx*z*(d/2+ad/2), ay=cy+uy*off+ny*z*(d/2+ad/2);
-            if(vrij(rect(ax,ay,ux,uy,aw,ad),g.id)){
-              g.polys.push(rect(ax,ay,ux,uy,aw,ad)); blokkeer(rect(ax,ay,ux,uy,aw,ad),g.id);
+                ac=op(G,m+off,z*(sb+d+ad/2));
+            if(vrij(rect(ac[0],ac[1],G.ux,G.uy,aw,ad),g.id)){
+              g.polys.push(rect(ac[0],ac[1],G.ux,G.uy,aw,ad)); blokkeer(rect(ac[0],ac[1],G.ux,G.uy,aw,ad),g.id);
             }
           }
         }
@@ -453,39 +466,158 @@ button{font:inherit; color:inherit}
   });
 
   /* --- grotere volumes in de binnengebieden --- */
-  var HOEK=[0.315,-0.49,-0.16,1.36], GROOT=["bedrijf","publiek","appartement","bedrijf","handel"];
-  for(var n=0;n<110;n++){
+  var HOEK=[0.315,-0.49,-0.16,1.36,0.03], GROOT=["bedrijf","publiek","appartement","bedrijf","handel"];
+  for(var n=0;n<130;n++){
     var hk=HOEK[Math.floor(rnd()*HOEK.length)], l=44+rnd()*70, dd=28+rnd()*40,
         bx=30+rnd()*(W-60), by=30+rnd()*(H-60), ux=Math.cos(hk), uy=Math.sin(hk);
     if(!vrij(rect(bx,by,ux,uy,l+16,dd+16),null)) continue;
     var best=null, bd=1e9;
     STREETS.forEach(function(s){for(var k=0;k<s.p.length-1;k++){var q=afstSeg(bx,by,s.p[k],s.p[k+1]);if(q<bd){bd=q;best=s;}}});
     var num=1+Math.floor(rnd()*140);
-    var G=voegToe([rect(bx,by,ux,uy,l,dd)],bx,by,best.n+" "+num+"A",GROOT[Math.floor(rnd()*GROOT.length)],num+"A",l);
-    G.groot=true; blokkeer(rect(bx,by,ux,uy,l,dd),G.id);
+    var GB=voegToe([rect(bx,by,ux,uy,l,dd)],bx,by,best.n+" "+num+"A",GROOT[Math.floor(rnd()*GROOT.length)],num+"A",l);
+    GB.groot=true; blokkeer(rect(bx,by,ux,uy,l,dd),GB.id);
   }
 
-  /* --- werkpunten: niet elk gebouw zit in het project --- */
+  /* --- projectgebied, zones en werkpunten --- */
+  var ring=el("polygon",{class:"ring",points:punten2(RUIM)}); gGebied.appendChild(ring);
+  ZONES.forEach(function(Z,i){
+    Z.idx=i; Z.el=el("polygon",{class:"zone",points:punten2(Z.p)}); gGebied.appendChild(Z.el);
+  });
+  function zoneVan(x,y){
+    var beste=null, bd=1e9;
+    for(var i=0;i<ZONES.length;i++){
+      var Z=ZONES[i]; if(inPoly(Z.p,x,y)) return Z;
+      for(var k=0;k<Z.p.length;k++){var d=afstSeg(x,y,Z.p[k],Z.p[(k+1)%Z.p.length]); if(d<bd){bd=d;beste=Z;}}
+    }
+    return beste;
+  }
   var punten=[];
   gebouwen.forEach(function(g){
-    var binnen=g.cx>15&&g.cx<W-15&&g.cy>15&&g.cy<H-15;
-    if(!binnen||rnd()>(g.groot?.8:.6)) return;
-    g.punt=true; g.tijd=null;
-    var r=rnd();
-    if(r<0.42){g.si=3;g.sv=Math.floor(rnd()*4);}
-    else if(r<0.56){g.si=2;g.sv=Math.floor(rnd()*4);}
-    else if(r<0.78){g.si=1;g.sv=Math.floor(rnd()*4);}
-    else if(r<0.82){g.si=4;g.sv=Math.floor(rnd()*4);}
-    else{g.si=0;g.sv=null;}
+    g.in=inPoly(RUIM,g.cx,g.cy);
+    if(!g.in) return;
+    g.zone=zoneVan(g.cx,g.cy);
+    if(rnd()>.9) return;                         /* niet elk pand zit in de opdracht */
+    g.punt=true; g.ref="WP-"+(10240+g.id);
+    var r=rnd(), som=0; g.si=0;
+    for(var i=0;i<5;i++){som+=g.zone.mix[i]; if(r<som){g.si=i;break;}}
+    g.sv = g.si===0 ? null : (rnd()<.72 ? g.zone.idx : Math.floor(rnd()*4));
+    g.tijd = g.si===0 ? null : EERDER[g.id%EERDER.length];
+    g.melding=MELDING[g.id%MELDING.length];
     punten.push(g);
   });
 
-  /* --- tekenen --- */
+  /* --- leidingen --- */
+  var leidingen=[], objecten=[];
+  THEMAS.forEach(function(th){
+    th.g=el("g",{style:"color:"+th.col}); th.gc=el("g",{"clip-path":"url(#knip)"}); th.go=el("g",{});
+    th.g.appendChild(th.gc); th.g.appendChild(th.go); gNet.appendChild(th.g); th.aansl="";
+  });
+  /* hoofdleiding evenwijdig aan de straatas, met kleine sprongen zoals in opgemeten data */
+  function langs(s,off,spel){
+    var P=[], j=(rnd()-.5)*spel;
+    for(var k=0;k<s.p.length-1;k++){
+      var G=seg(s,k), t=k===0?0:5, eind=k===s.p.length-2?G.L:G.L-5;
+      P.push(op(G,t,off+j));
+      var v=t+40+rnd()*90;
+      while(spel&&v<eind-10){
+        P.push(op(G,v,off+j)); j=klem(j+(rnd()-.5)*spel*1.4,-spel,spel); P.push(op(G,v+2.4,off+j));
+        v+=40+rnd()*90;
+      }
+      P.push(op(G,eind,off+j));
+    }
+    return P;
+  }
+  function binnenLengte(P){
+    var L=0;
+    for(var i=0;i<P.length-1;i++){
+      var a=P[i],b=P[i+1],d=Math.hypot(b[0]-a[0],b[1]-a[1]),st=Math.max(1,Math.round(d/6));
+      for(var q=0;q<st;q++){var f=(q+.5)/st; if(inPoly(RUIM,a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)) L+=d/st;}
+    }
+    return L;
+  }
+  function hoofd(th,si,off){
+    var s=STREETS[si], P=langs(s,off,th.id==="riool"?0:.55), len=binnenLengte(P);
+    if(len<40) return;
+    var h=s.w/2, d=pad(P);
+    var L={soort:"leiding",th:th,straat:s.n,len:Math.round(len*M_PER_E),
+           ref:th.id.toUpperCase()+"-"+(2041+leidingen.length*13),
+           ligging:(Math.abs(off)<h?"Rijweg":"Voetpad")+(Math.abs(off)<2?", as":off>0?", oneven zijde":", even zijde")};
+    L.el=el("path",{class:"leiding",d:d,stroke:th.col,"stroke-width":th.dik});
+    var raak=el("path",{class:"raak",d:d});
+    raak.addEventListener("mousemove",function(ev){ if(!sleept) zetTip(ev,th.naam,s.n); });
+    raak.addEventListener("mouseleave",function(){tip.style.opacity=0;});
+    raak.addEventListener("click",function(ev){ev.stopPropagation(); if(!sleept) kies(L,naarKaart(ev.clientX,ev.clientY));});
+    th.gc.appendChild(L.el); th.gc.appendChild(raak); leidingen.push(L);
+  }
+  function object(th,naam,x,y,vorm,rijen,straat){
+    if(!inPoly(RUIM,x,y)) return;
+    var O={soort:"object",th:th,naam:naam,x:x,y:y,straat:straat,rijen:rijen,ref:th.id.toUpperCase()+"-P"+(301+objecten.length*7)};
+    O.el=vorm; vorm.setAttribute("class","obj");
+    var raak=el("circle",{class:"objraak",cx:x,cy:y,r:5});
+    raak.addEventListener("mousemove",function(ev){ if(!sleept) zetTip(ev,naam,th.naam); });
+    raak.addEventListener("mouseleave",function(){tip.style.opacity=0;});
+    raak.addEventListener("click",function(ev){ev.stopPropagation(); if(!sleept) kies(O,[x,y]);});
+    th.go.appendChild(vorm); th.go.appendChild(raak); objecten.push(O);
+  }
+  STREETS.forEach(function(s,si){
+    if(si>6) return;                              /* de overige straten liggen buiten het project */
+    var h=s.w/2;
+    s.net={
+      riool:[1.2],
+      water:[h-3],
+      gas:  si===6?[]:[-(h-3)],
+      tel:  s.w>=20?[-(h+1.4),h+1.4]:[-(h+1.4)],
+      elek: s.w>=18?[h+3.4,-(h+3.4)]:[h+3.4]
+    };
+    THEMAS.forEach(function(th){ s.net[th.id].forEach(function(off){hoofd(th,si,off);}); });
+
+    for(var k=0;k<s.p.length-1;k++){
+      var G=seg(s,k), t, c;
+      for(t=22+rnd()*20;t<G.L-10;t+=55+rnd()*22){                 /* inspectieputten */
+        c=op(G,t,1.2);
+        object(T.riool,"Inspectieput",c[0],c[1],el("circle",{cx:c[0],cy:c[1],r:2.5,fill:"var(--solid)",style:"stroke:"+T.riool.col+";stroke-width:1.3"}),
+          [["Deksel","Gietijzer Ø600"],["Diepte","2,"+(1+Math.floor(rnd()*6))+" m"],["Toestand","Goed"]],s.n);
+      }
+      for(t=70+rnd()*40;t<G.L-10;t+=150+rnd()*60){                /* hydranten */
+        c=op(G,t,h-3);
+        object(T.water,"Hydrant",c[0],c[1],el("rect",{x:c[0]-2.3,y:c[1]-2.3,width:4.6,height:4.6,rx:1,fill:T.water.col}),
+          [["Type","Ondergronds"],["Aansluiting","DN80"],["Laatste controle","maart"]],s.n);
+      }
+      for(t=90+rnd()*60;t<G.L-10;t+=240+rnd()*90){                /* laagspanningskasten */
+        c=op(G,t,h+5.9);
+        object(T.elek,"Laagspanningskast",c[0],c[1],el("polygon",{points:punten2(rect(c[0],c[1],G.ux,G.uy,6.5,2.7)),fill:T.elek.col}),
+          [["Type","Voetpadkast"],["Vertrekken",String(4+Math.floor(rnd()*5))],["Toegang","Sleutel netbeheerder"]],s.n);
+      }
+      for(t=170+rnd()*60;t<G.L-10;t+=280+rnd()*90){               /* straatkasten telecom */
+        c=op(G,t,-(h+5.9));
+        object(T.tel,"Straatkast",c[0],c[1],el("polygon",{points:punten2(rect(c[0],c[1],G.ux,G.uy,6.5,2.7)),fill:T.tel.col}),
+          [["Type","Verdeelkast"],["Capaciteit",(48*(1+Math.floor(rnd()*3)))+" poorten"],["Toegang","Sleutel operator"]],s.n);
+      }
+    }
+  });
+  /* huisaansluitingen: van de gevel naar de dichtstbijzijnde hoofdleiding */
   gebouwen.forEach(function(g){
-    var grp=el("g",{class:"b"});
-    g.polys.forEach(function(P){
-      grp.appendChild(el("polygon",{class:"t-"+g.type,points:P.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ")}));
-    });
+    if(!g.in||!g.huis) return;
+    var s=STREETS[g.huis.si]; if(!s.net) return;
+    var gevel=g.huis.z*(s.w/2+STOEP+2.5);
+    function tak(id,frac,kans){
+      var offs=s.net[id]; if(!offs.length||rnd()>kans) return;
+      var doel=offs[0], bd=1e9;
+      offs.forEach(function(o){var d=Math.abs(o-gevel); if(d<bd){bd=d;doel=o;}});
+      var t=g.huis.m+frac*g.huis.fw, p=op(g.huis.G,t,gevel), q=op(g.huis.G,t,doel);
+      T[id].aansl+="M"+p[0].toFixed(1)+" "+p[1].toFixed(1)+"L"+q[0].toFixed(1)+" "+q[1].toFixed(1);
+    }
+    tak("riool",-.3,.95); tak("water",-.14,.95); tak("gas",.04,.7); tak("elek",.2,1); tak("tel",.34,.85);
+  });
+  THEMAS.forEach(function(th){
+    th.gc.insertBefore(el("path",{class:"aansl",d:th.aansl,stroke:th.col}),th.gc.firstChild);
+  });
+
+  /* --- gebouwen tekenen --- */
+  gebouwen.forEach(function(g){
+    g.soort="gebouw";
+    var grp=el("g",{class:"b"}); g.el=grp;
+    g.polys.forEach(function(P){ grp.appendChild(el("polygon",{class:"t-"+g.type,points:punten2(P)})); });
     if(g.punt){
       g.halo=el("circle",{class:"halo",cx:g.cx,cy:g.cy,r:13,opacity:0});
       g.dot=el("circle",{class:"dot",cx:g.cx,cy:g.cy,r:4.6});
@@ -493,46 +625,200 @@ button{font:inherit; color:inherit}
     }else if(g.breed>16&&rnd()<.6){
       var t=el("text",{class:"nr",x:g.cx,y:g.cy}); t.textContent=g.nr; grp.appendChild(t);
     }
-    grp.addEventListener("mousemove",function(ev){ if(!sleept) toon(ev,g); });
+    grp.addEventListener("mousemove",function(ev){ if(!sleept) zetTip(ev,g.adr,g.punt?STATUS[g.si].label:TYPES[g.type]); });
     grp.addEventListener("mouseleave",function(){ tip.style.opacity=0; });
-    grp.addEventListener("click",function(ev){ toon(ev,g); });
+    grp.addEventListener("click",function(ev){ ev.stopPropagation(); if(!sleept) kies(g,[g.cx,g.cy]); });
     gBld.appendChild(grp);
   });
 
+  /* --- rand en naam van het projectgebied --- */
+  gTop.appendChild(el("polygon",{class:"rand",points:punten2(RUIM)}));
+  defs.appendChild(el("path",{id:"gebiedTop",d:pad([RUIM[0],RUIM[1]])}));
+  var gebiedTekst=el("text",{class:"gebiedlabel",dy:-8}), gebiedTp=el("textPath",{href:"#gebiedTop",startOffset:"50%"});
+  gebiedTekst.appendChild(gebiedTp); gTop.appendChild(gebiedTekst);
+
+  var GEBIEDOBJ={soort:"gebied",el:ring};
+  ring.addEventListener("click",function(ev){ev.stopPropagation(); if(!sleept) kies(GEBIEDOBJ,naarKaart(ev.clientX,ev.clientY));});
+  ZONES.forEach(function(Z){
+    Z.soort="zone";
+    Z.el.addEventListener("click",function(ev){ev.stopPropagation(); if(!sleept) kies(Z,naarKaart(ev.clientX,ev.clientY));});
+  });
+
   /* ======================================================================
-     TOOLTIP
+     CAMERA: zoomen, slepen, schermcoördinaten
      ====================================================================== */
-  var SC=SCENARIOS[0], STATUS=[], TEAM=[];
-  function toon(ev,g){
-    var h='<div class="adr">'+g.adr+'</div><div class="r"><span>Type</span><b>'+TYPES[g.type]+'</b></div>';
-    if(g.punt){
-      var s=STATUS[g.si];
-      h+='<div class="r"><span>Status</span><b style="color:'+s.col+'">'+s.label+'</b></div>'+
-         '<div class="r"><span>'+SC.rol+'</span><b>'+(g.sv===null?"—":TEAM[g.sv].naam)+'</b></div>'+
-         '<div class="r"><span>Bijgewerkt</span><b>'+(g.tijd||"vandaag")+'</b></div>';
-    }else h+='<div class="geen">Niet in dit project</div>';
-    zetTip(ev,h);
+  var cam={cx:W/2,cy:H/2,s:1}, vp={w:1,h:1}, minS=1, kaartEl=document.querySelector(".map");
+  function meet(){ vp.w=kaartEl.clientWidth; vp.h=kaartEl.clientHeight; minS=Math.max(vp.w/W,vp.h/H); }
+  function zet(){
+    cam.s=klem(cam.s,minS,Math.max(minS*1.2,6));
+    var w=vp.w/cam.s, h=vp.h/cam.s;
+    cam.cx=klem(cam.cx,w/2,W-w/2); cam.cy=klem(cam.cy,h/2,H-h/2);
+    map.setAttribute("viewBox",(cam.cx-w/2)+" "+(cam.cy-h/2)+" "+w+" "+h);
+    plaatsPop();
   }
-  function zetTip(ev,h){
-    tip.innerHTML=h; tip.style.opacity=1; tip.style.transform="none";
-    var r=tip.getBoundingClientRect(), x=ev.clientX+15, y=ev.clientY-r.height-13;
-    if(x+r.width>innerWidth-10) x=ev.clientX-r.width-15;
-    if(y<10) y=ev.clientY+18;
+  function naarKaart(px,py){return [cam.cx+(px-vp.w/2)/cam.s, cam.cy+(py-vp.h/2)/cam.s];}
+  function naarScherm(x,y){return [(x-cam.cx)*cam.s+vp.w/2, (y-cam.cy)*cam.s+vp.h/2];}
+  function kader(){                               /* projectgebied in beeld, naast het kader */
+    meet();
+    var xs=RUIM.map(function(q){return q[0];}), ys=RUIM.map(function(q){return q[1];});
+    var x0=Math.min.apply(0,xs)-24,x1=Math.max.apply(0,xs)+24,y0=Math.min.apply(0,ys)-30,y1=Math.max.apply(0,ys)+24;
+    var mobiel=innerWidth<=760, links=mobiel?0:document.querySelector(".card").getBoundingClientRect().right+10;
+    var onder=mobiel?vp.h*.14:92;                  /* ruimte voor het kader (gsm) of de legendes */
+    var aw=vp.w-links-(mobiel?0:56), ah=vp.h-onder;
+    cam.s=Math.min(aw/(x1-x0),ah/(y1-y0));
+    cam.s=Math.max(cam.s,minS);
+    onder=Math.min(onder,Math.max(0,vp.h-(y1-y0)*cam.s));   /* op lage schermen primeert het gebied */
+    cam.cx=(x0+x1)/2-((links+aw/2)-vp.w/2)/cam.s;
+    cam.cy=(y0+y1)/2+onder/2/cam.s;
+    zet();
+  }
+  function zoom(f,px,py){
+    var m=naarKaart(px,py);
+    cam.s=klem(cam.s*f,minS,Math.max(minS*1.2,6));
+    cam.cx=m[0]-(px-vp.w/2)/cam.s; cam.cy=m[1]-(py-vp.h/2)/cam.s; zet();
+  }
+  map.addEventListener("wheel",function(ev){
+    ev.preventDefault(); tip.style.opacity=0; zoom(ev.deltaY>0?1/1.18:1.18,ev.clientX,ev.clientY);
+  },{passive:false});
+  var greep=null;
+  map.addEventListener("mousedown",function(ev){ greep={px:ev.clientX,py:ev.clientY,cx:cam.cx,cy:cam.cy}; });
+  window.addEventListener("mousemove",function(ev){
+    if(!greep) return;
+    var dx=ev.clientX-greep.px, dy=ev.clientY-greep.py;
+    if(!sleept&&Math.abs(dx)+Math.abs(dy)<4) return;
+    sleept=true; map.classList.add("sleep"); tip.style.opacity=0;
+    cam.cx=greep.cx-dx/cam.s; cam.cy=greep.cy-dy/cam.s; zet();
+  });
+  window.addEventListener("mouseup",function(){
+    greep=null; map.classList.remove("sleep"); setTimeout(function(){sleept=false;},40);
+  });
+  document.getElementById("zIn").addEventListener("click",function(){zoom(1.4,vp.w/2,vp.h/2);});
+  document.getElementById("zUit").addEventListener("click",function(){zoom(1/1.4,vp.w/2,vp.h/2);});
+  var vorigeBreedte=innerWidth;
+  window.addEventListener("resize",function(){
+    if(Math.abs(innerWidth-vorigeBreedte)>40){vorigeBreedte=innerWidth; kader();} else {meet(); zet();}
+  });
+
+  /* ======================================================================
+     TOOLTIP EN VENSTER
+     ====================================================================== */
+  var SC=SCENARIOS[0], STATUS=SC.status, TEAM=[];
+  function zetTip(ev,a,b){
+    tip.innerHTML=a+(b?'<span>'+b+'</span>':''); tip.style.opacity=1;
+    var r=tip.getBoundingClientRect(), x=ev.clientX+14, y=ev.clientY-r.height-10;
+    if(x+r.width>innerWidth-8) x=ev.clientX-r.width-14;
+    if(y<8) y=ev.clientY+16;
     tip.style.left=x+"px"; tip.style.top=y+"px";
   }
+
+  var pop=document.getElementById("pop"), popBody=document.getElementById("popBody"), open=null;
+  function rij(k,v){return '<div class="r"><span>'+k+'</span><b>'+v+'</b></div>';}
+  function wie(i){
+    if(i===null||i===undefined) return "Nog niemand";
+    return '<span class="av" style="background:'+TEAM[i].kleur+'">'+initialen(TEAM[i].naam)+'</span>'+TEAM[i].naam;
+  }
+  function telling(lijst){
+    var tel=STATUS.map(function(){return 0;});
+    lijst.forEach(function(p){tel[p.si]++;});
+    var tot=lijst.length||1, h='<div class="track">';
+    [3,2,1,4,0].forEach(function(i){ if(tel[i]) h+='<i style="width:'+(tel[i]/tot*100)+'%;background:'+STATUS[i].col+'"></i>'; });
+    h+='</div>';
+    STATUS.forEach(function(s,i){ h+=rij('<i class="swatch" style="background:'+s.col+';margin-right:7px"></i>'+s.label,tel[i]); });
+    return {pct:Math.round(tel[3]/tot*100),html:h,tot:lijst.length};
+  }
+  function inhoud(o){
+    var h="", s, t;
+    if(o.soort==="gebouw"&&o.punt){
+      s=STATUS[o.si];
+      h='<div class="soort">'+SC.een+' · '+o.ref+'</div><div class="titel">'+o.adr+'</div>'+
+        '<div class="badges"><span class="badge" style="color:'+s.col+'"><i class="swatch" style="background:'+s.col+'"></i>'+s.label+'</span>'+
+        '<span class="badge">'+TYPES[o.type]+'</span></div>';
+      if(o.si===4) h+='<div class="let">'+o.melding+'</div>';
+      else{
+        h+='<div class="stap">';
+        for(var i=0;i<4;i++) h+='<i'+(i<=o.si?' style="background:'+STATUS[o.si].col+'"':'')+'></i>';
+        h+='</div><div class="stapt">Stap '+(o.si+1)+' van 4</div>';
+      }
+      h+=rij(SC.rol,wie(o.sv))+rij("Zone",o.zone.naam)+rij("Bijgewerkt",o.tijd||"—");
+    }else if(o.soort==="gebouw"){
+      h='<div class="soort">Gebouw</div><div class="titel">'+o.adr+'</div>'+
+        '<div class="badges"><span class="badge">'+TYPES[o.type]+'</span></div>'+
+        rij("In project",o.in?"Nee, buiten de opdracht":"Nee, buiten het projectgebied");
+    }else if(o.soort==="leiding"){
+      h='<div class="soort">Leiding · '+o.ref+'</div><div class="titel"><i class="streep" style="background:'+o.th.col+'"></i>'+o.th.naam+'</div>'+
+        rij("Straat",o.straat)+rij("Ligging",o.ligging)+rij("Beheerder",o.th.beheer)+rij("Soort",o.th.soort)+
+        rij("Materiaal",o.th.mat)+rij("Diepte",o.th.diepte)+rij("Lengte in project",o.len+" m");
+    }else if(o.soort==="object"){
+      h='<div class="soort">'+o.th.naam+' · '+o.ref+'</div><div class="titel"><i class="streep" style="background:'+o.th.col+'"></i>'+o.naam+'</div>'+
+        rij("Straat",o.straat)+rij("Beheerder",o.th.beheer);
+      o.rijen.forEach(function(r){h+=rij(r[0],r[1]);});
+    }else if(o.soort==="zone"){
+      t=telling(punten.filter(function(p){return p.zone===o;}));
+      h='<div class="soort">Zone · '+t.tot+' '+SC.eenheid+'</div><div class="titel">'+o.naam+'<span class="badge">'+t.pct+'%</span></div>'+
+        rij("Verantwoordelijke",wie(o.idx))+t.html;
+    }else{
+      t=telling(punten);
+      h='<div class="soort">Projectgebied · '+ZONES.length+' zones</div><div class="titel">'+SC.project+'<span class="badge">'+t.pct+'%</span></div>'+t.html;
+    }
+    return h+'<div class="voet">Voorbeelddata</div>';
+  }
+  function plaatsPop(){
+    if(!open) return;
+    if(innerWidth<=760){pop.style.left=""; pop.style.top=""; return;}
+    var s=naarScherm(open.x,open.y), w=pop.offsetWidth, h=pop.offsetHeight;
+    var x=klem(s[0]-w/2,8,innerWidth-w-8), boven=s[1]-h-16>=8, y=boven?s[1]-h-16:s[1]+16;
+    pop.style.left=x+"px"; pop.style.top=y+"px"; pop.classList.toggle("onder",!boven);
+    pop.style.setProperty("--px",klem(s[0]-x,20,w-20)+"px");
+  }
+  function sluit(){
+    if(!open) return;
+    open.o.el.classList.remove("on"); open=null; pop.hidden=true;
+  }
+  function kies(o,xy){
+    var zelfde=open&&open.o===o;
+    sluit(); tip.style.opacity=0;
+    if(zelfde) return;
+    open={o:o,x:xy[0],y:xy[1]};
+    o.el.classList.add("on");
+    popBody.innerHTML=inhoud(o); pop.hidden=false;
+    pop.classList.remove("nieuw"); void pop.offsetWidth; pop.classList.add("nieuw");
+    plaatsPop();
+  }
+  function ververs(){ if(open){popBody.innerHTML=inhoud(open.o); plaatsPop();} }
+  document.getElementById("popX").addEventListener("click",sluit);
+  map.addEventListener("click",function(){ if(!sleept) sluit(); });
+  document.addEventListener("keydown",function(ev){ if(ev.key==="Escape") sluit(); });
 
   /* ======================================================================
      KADER
      ====================================================================== */
   var actieveSv=null, actiefFilter=-1;
   var svList=document.getElementById("svList"), statList=document.getElementById("statList"),
-      feed=document.getElementById("feed"), sw=document.getElementById("switch");
+      feed=document.getElementById("feed"), sw=document.getElementById("switch"),
+      lagen=document.getElementById("lagen");
 
   function initialen(n){
     var d=n.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean);
     return (d[0][0]+(d[1]?d[1][0]:"")).toUpperCase();
   }
   function markeer(lijst,idx){[].forEach.call(lijst.children,function(c,i){c.classList.toggle("on",i===idx);});}
+
+  lagen.innerHTML='<em>Leidingen</em>';
+  THEMAS.slice().reverse().forEach(function(th){
+    var b=document.createElement("button"); th.knop=b;
+    b.innerHTML='<i style="background:'+th.col+'"></i>'+th.naam;
+    b.addEventListener("click",function(){ laag(th,!b.classList.contains("on")); });
+    lagen.appendChild(b);
+  });
+  function laag(th,aan){
+    th.knop.classList.toggle("on",aan); th.g.style.display=aan?"":"none";
+    if(!aan&&open&&open.o.th===th) sluit();
+  }
+  var leg=document.getElementById("legend");
+  leg.innerHTML='<em>Gebouwen</em>';
+  Object.keys(TYPES).forEach(function(k){
+    leg.innerHTML+='<span><i style="background:var(--b-'+k+')"></i>'+TYPES[k]+'</span>';
+  });
 
   function pasToe(sc){
     SC=sc; STATUS=sc.status;
@@ -542,6 +828,8 @@ button{font:inherit; color:inherit}
     document.getElementById("projNaam").textContent=sc.project;
     document.getElementById("projCrumb").textContent=sc.crumb+" · "+punten.length+" "+sc.eenheid+" · voorbeelddata";
     document.getElementById("teamKop").textContent=sc.teamKop;
+    gebiedTp.textContent="PROJECTGEBIED · "+sc.project.toUpperCase();
+    THEMAS.forEach(function(th){ laag(th,sc.lagen.indexOf(th.id)>-1); });
 
     statList.innerHTML="";
     STATUS.forEach(function(s,i){
@@ -559,7 +847,7 @@ button{font:inherit; color:inherit}
       b.addEventListener("click",function(){ actieveSv=(actieveSv===s.id)?null:s.id; markeer(svList,actieveSv); verf(); });
       svList.appendChild(b);
     });
-    verf();
+    verf(); ververs();
   }
 
   SCENARIOS.forEach(function(sc,i){
@@ -570,24 +858,6 @@ button{font:inherit; color:inherit}
       feed.innerHTML='<div class="feedline"><span class="t">'+klok()+'</span><span>configuratie geladen — '+sc.project.toLowerCase()+'</span></div>';
     });
     sw.appendChild(b);
-  });
-
-  var lagen=document.getElementById("lagen");
-  lagen.innerHTML='<em>Leidingen</em>';
-  THEMAS.forEach(function(th){
-    var b=document.createElement("button"); b.className="on";
-    b.innerHTML='<i style="background:'+th.col+'"></i>'+th.naam;
-    b.addEventListener("click",function(){
-      var aan=b.classList.toggle("on"); th.g.style.display=aan?"":"none";
-      if(!aan&&gekozen&&gekozen.th===th) kies(gekozen);
-    });
-    lagen.appendChild(b);
-  });
-
-  var leg=document.getElementById("legend");
-  leg.innerHTML='<em>Gebouwen</em>';
-  Object.keys(TYPES).forEach(function(k){
-    leg.innerHTML+='<span><i style="background:var(--b-'+k+')"></i>'+TYPES[k]+'</span>';
   });
 
   function verf(){
@@ -625,57 +895,22 @@ button{font:inherit; color:inherit}
     if(!kand.length) return;
     var p=kand[Math.floor(Math.random()*kand.length)];
     p.si++;
-    if(p.sv===null) p.sv=Math.floor(Math.random()*TEAM.length);
-    p.tijd=klok();
-    verf();
+    if(p.sv===null) p.sv=Math.random()<.7?p.zone.idx:Math.floor(Math.random()*TEAM.length);
+    p.tijd="vandaag "+klok();
+    verf(); ververs();
     p.halo.setAttribute("opacity",.4); p.dot.setAttribute("r",7.4);
     setTimeout(function(){p.halo.setAttribute("opacity",0); verf();},800);
     var s=STATUS[p.si];
     feed.innerHTML='<div class="feedline"><i class="swatch" style="background:'+s.col+'"></i>'+
       '<span><b>'+TEAM[p.sv].naam+'</b> zette '+p.adr+' op '+s.label.toLowerCase()+'</span>'+
-      '<span class="t">'+p.tijd+'</span></div>';
+      '<span class="t">'+klok()+'</span></div>';
   }
 
   pasToe(SCENARIOS[0]);
+  kader();
   feed.innerHTML='<div class="feedline"><span class="t">'+klok()+'</span><span>wachten op updates…</span></div>';
   setTimeout(tik,1400);
   setInterval(tik,3600);
-
-  /* ======================================================================
-     ZOOMEN EN SLEPEN
-     ====================================================================== */
-  var view={x:0,y:0,w:W}, sleept=false, start=null;
-  function zet(){
-    view.w=Math.max(360,Math.min(W,view.w));
-    var h=view.w*H/W;
-    view.x=Math.max(0,Math.min(W-view.w,view.x));
-    view.y=Math.max(0,Math.min(H-h,view.y));
-    map.setAttribute("viewBox",view.x+" "+view.y+" "+view.w+" "+h);
-  }
-  function zoom(f,cx,cy){
-    var m=map.getScreenCTM(), px=(cx-m.e)/m.a, py=(cy-m.f)/m.d;
-    var nw=Math.max(360,Math.min(W,view.w*f)), k=nw/view.w;
-    view.x=px-(px-view.x)*k; view.y=py-(py-view.y)*k; view.w=nw; zet();
-  }
-  map.addEventListener("wheel",function(ev){
-    ev.preventDefault(); tip.style.opacity=0; zoom(ev.deltaY>0?1.18:1/1.18,ev.clientX,ev.clientY);
-  },{passive:false});
-  map.addEventListener("mousedown",function(ev){
-    start={cx:ev.clientX,cy:ev.clientY,x:view.x,y:view.y,s:map.getScreenCTM().a};
-  });
-  window.addEventListener("mousemove",function(ev){
-    if(!start) return;
-    var dx=ev.clientX-start.cx, dy=ev.clientY-start.cy;
-    if(!sleept&&Math.abs(dx)+Math.abs(dy)<4) return;
-    sleept=true; map.classList.add("sleep"); tip.style.opacity=0;
-    view.x=start.x-dx/start.s; view.y=start.y-dy/start.s; zet();
-  });
-  window.addEventListener("mouseup",function(){
-    start=null; map.classList.remove("sleep"); setTimeout(function(){sleept=false;},0);
-  });
-  function midden(f){var r=map.getBoundingClientRect(); zoom(f,r.left+r.width/2,r.top+r.height/2);}
-  document.getElementById("zIn").addEventListener("click",function(){midden(1/1.4);});
-  document.getElementById("zUit").addEventListener("click",function(){midden(1.4);});
 
   /* ======================================================================
      THEMA
