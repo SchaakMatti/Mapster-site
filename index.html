@@ -5,245 +5,230 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mapster</title>
 <meta name="description" content="Mapster — live projectbeheer op de kaart voor survey- en infrastructuurteams.">
+<script>
+(function(){var t=null;try{t=localStorage.getItem("mapster-theme");}catch(e){}
+if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=t;})();
+</script>
 <style>
 :root{
-  color-scheme: light;
-  --plane:#f4f4f1; --surface:#fcfcfb; --sunken:#eceae4;
-  --ink:#0b0b0b; --ink-2:#52514e; --muted:#898781;
-  --line:#e1e0d9; --ring:rgba(11,11,11,.09); --shadow:rgba(11,11,11,.10);
-  --paper:#e3dfd5; --street:#fdfdfc; --streetline:#c5bfb1; --parcel:#dbd6c9; --bldg:#c9c3b4;
-  --water:#c9dce8; --green:#d8e2cd; --maplabel:#837f74;
+  color-scheme:light;
+  --plane:#f3f3f2; --glass:rgba(255,255,255,.88); --solid:#ffffff; --sunken:rgba(11,11,11,.055);
+  --ink:#0d0d0d; --ink-2:#55544f; --muted:#8d8c86;
+  --line:rgba(11,11,11,.08); --ring:rgba(11,11,11,.10); --shadow:rgba(11,11,11,.22);
+  --paper:#f4f4f3; --road:#e4e4e2; --park:#e6eee0; --bldline:#d9d9d6; --maplabel:#a09f9a;
+  --b-woning:#fcfcfb; --b-appartement:#dbe7f3; --b-handel:#f6e5cf; --b-publiek:#e5dcf3; --b-bedrijf:#d9dde0;
   --c-open:#a9a7a0; --c-toegewezen:#2a78d6; --c-bezig:#eb6834; --c-klaar:#1baf7a; --c-issue:#d03b3b;
   --accent:#2a78d6;
 }
 :root[data-theme="dark"]{
-  color-scheme: dark;
-  --plane:#0c0c0c; --surface:#171716; --sunken:#111110;
-  --ink:#ffffff; --ink-2:#c3c2b7; --muted:#8b8a83;
-  --line:#2a2a28; --ring:rgba(255,255,255,.10); --shadow:rgba(0,0,0,.5);
-  --paper:#121211; --street:#333331; --streetline:#3f3f3c; --parcel:#1a1a19; --bldg:#242423;
-  --water:#13222c; --green:#161d15; --maplabel:#7d7a72;
-  --c-open:#6e6c66; --c-toegewezen:#3987e5; --c-bezig:#d95926; --c-klaar:#199e70; --c-issue:#e05a5a;
+  color-scheme:dark;
+  --plane:#1b1b1b; --glass:rgba(22,22,22,.86); --solid:#1a1a1a; --sunken:rgba(255,255,255,.07);
+  --ink:#ffffff; --ink-2:#c4c3bb; --muted:#8b8a83;
+  --line:rgba(255,255,255,.09); --ring:rgba(255,255,255,.12); --shadow:rgba(0,0,0,.6);
+  --paper:#272727; --road:#3b3b3b; --park:#232b22; --bldline:#2e2e2e; --maplabel:#7c7b76;
+  --b-woning:#171717; --b-appartement:#152635; --b-handel:#33260f; --b-publiek:#261c3a; --b-bedrijf:#101214;
+  --c-open:#75736d; --c-toegewezen:#3987e5; --c-bezig:#e2632e; --c-klaar:#1daa78; --c-issue:#e05a5a;
   --accent:#3987e5;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    color-scheme: dark;
-    --plane:#0c0c0c; --surface:#171716; --sunken:#111110;
-    --ink:#ffffff; --ink-2:#c3c2b7; --muted:#8b8a83;
-    --line:#2a2a28; --ring:rgba(255,255,255,.10); --shadow:rgba(0,0,0,.5);
-    --paper:#121211; --street:#333331; --streetline:#3f3f3c; --parcel:#1a1a19; --bldg:#242423;
-    --water:#13222c; --green:#161d15; --maplabel:#7d7a72;
-    --c-open:#6e6c66; --c-toegewezen:#3987e5; --c-bezig:#d95926; --c-klaar:#199e70; --c-issue:#e05a5a;
-    --accent:#3987e5;
-  }
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{
-  margin:0; background:var(--plane); color:var(--ink);
-  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  -webkit-font-smoothing:antialiased; display:flex; flex-direction:column; align-items:center;
+  margin:0; background:var(--plane); color:var(--ink); overflow:hidden;
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased;
 }
-.wrap{width:100%; max-width:1280px; padding:26px 20px 34px; display:flex; flex-direction:column; align-items:center}
+button{font:inherit; color:inherit}
 
-/* ---------- kop ---------- */
-header{text-align:center; margin-bottom:22px; position:relative; width:100%}
-.mark{display:inline-flex; align-items:center; gap:11px; justify-content:center}
-.mark svg{width:30px;height:30px;display:block}
-.mark b{font-size:27px; font-weight:600; letter-spacing:-.025em}
-.tag{color:var(--ink-2); font-size:14.5px; margin-top:7px; letter-spacing:.005em}
-.tag .dot{color:var(--muted); margin:0 7px}
-.theme{
-  position:absolute; right:0; top:3px; background:var(--surface); color:var(--ink-2);
-  border:1px solid var(--ring); border-radius:99px; width:32px; height:32px; cursor:pointer;
-  display:grid; place-items:center; font-size:13px; line-height:1; padding:0;
+/* ---------- kaart als achtergrond ---------- */
+.map{position:fixed; inset:0; background:var(--paper)}
+#map{display:block; width:100%; height:100%; cursor:grab; user-select:none}
+#map.sleep{cursor:grabbing}
+.b polygon{stroke:var(--bldline); stroke-width:.8; stroke-linejoin:round; transition:stroke .12s}
+.b:hover polygon{stroke:var(--ink-2); stroke-width:1.2}
+.t-woning{fill:var(--b-woning)} .t-appartement{fill:var(--b-appartement)} .t-handel{fill:var(--b-handel)}
+.t-publiek{fill:var(--b-publiek)} .t-bedrijf{fill:var(--b-bedrijf)}
+.nr{font:500 7px system-ui,sans-serif; fill:var(--maplabel); text-anchor:middle; dominant-baseline:central; pointer-events:none}
+.straat{font:600 9.5px system-ui,sans-serif; fill:var(--maplabel); letter-spacing:.2em; dominant-baseline:central; pointer-events:none;
+  paint-order:stroke; stroke:var(--road); stroke-width:5px; stroke-linejoin:round}
+.dot{stroke:var(--solid); stroke-width:1.5; transition:r .25s, opacity .2s}
+.halo{pointer-events:none; transition:opacity .5s}
+
+/* ---------- kader ---------- */
+.card{
+  position:absolute; left:40px; top:50%; transform:translateY(-50%); width:372px;
+  max-height:calc(100% - 48px); overflow:auto; scrollbar-width:thin;
+  background:var(--glass); -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3);
+  border:1px solid var(--ring); border-radius:18px; box-shadow:0 30px 70px -30px var(--shadow);
+  padding:28px 24px 16px; text-align:center;
 }
-.theme:hover{color:var(--ink)}
-.switch{
-  display:inline-flex; gap:4px; margin-top:16px; padding:4px; background:var(--surface);
-  border:1px solid var(--ring); border-radius:99px; box-shadow:0 8px 22px -16px var(--shadow);
-  flex-wrap:wrap; justify-content:center;
-}
-.switch button{
-  border:0; background:transparent; color:var(--ink-2); font:inherit; font-size:12.5px;
-  padding:6px 15px; border-radius:99px; cursor:pointer; white-space:nowrap;
-}
+.mark{display:inline-flex; align-items:center; gap:10px}
+.mark svg{width:30px; height:30px; display:block}
+.mark b{font-size:27px; font-weight:600; letter-spacing:-.03em}
+.tag{color:var(--ink-2); font-size:13.5px; margin-top:8px; line-height:1.45}
+.tag span{color:var(--muted)}
+
+.switch{display:grid; grid-template-columns:repeat(4,auto); gap:2px; margin-top:20px; padding:3px; background:var(--sunken); border-radius:11px}
+.switch button{border:0; background:transparent; color:var(--ink-2); font-size:12px; padding:7px 2px; border-radius:8px; cursor:pointer; white-space:nowrap}
 .switch button:hover{color:var(--ink)}
-.switch button.on{background:var(--sunken); color:var(--ink); font-weight:600}
-.switchhint{font-size:11.5px; color:var(--muted); margin-top:9px; letter-spacing:.01em}
+.switch button.on{background:var(--solid); color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.14)}
 
-/* ---------- console ---------- */
-.console{
-  width:100%; background:var(--surface); border:1px solid var(--ring); border-radius:16px;
-  box-shadow:0 18px 44px -24px var(--shadow); overflow:hidden;
-}
-.bar{
-  display:flex; align-items:center; gap:12px; padding:11px 15px; border-bottom:1px solid var(--line);
-  background:var(--surface);
-}
-.bar .proj{font-weight:600; font-size:13.5px}
-.bar .crumb{color:var(--muted); font-size:12.5px}
-.bar .spacer{flex:1}
-.live{
-  display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-2);
-  text-transform:uppercase; letter-spacing:.07em; font-weight:600;
-}
-.pulse{width:7px;height:7px;border-radius:99px;background:var(--c-klaar);box-shadow:0 0 0 0 var(--c-klaar);animation:p 2.4s infinite}
-@keyframes p{0%{box-shadow:0 0 0 0 rgba(27,175,122,.5)}70%{box-shadow:0 0 0 7px rgba(27,175,122,0)}100%{box-shadow:0 0 0 0 rgba(27,175,122,0)}}
+.proj{margin-top:18px}
+.proj b{display:block; font-size:15px; font-weight:600; letter-spacing:-.01em}
+.proj small{display:block; font:11px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--muted); letter-spacing:.02em}
 
-.body{display:grid; grid-template-columns:214px 1fr 214px; min-height:470px}
-@media(max-width:980px){ .body{grid-template-columns:1fr} .side{display:none} }
-.side{padding:14px; display:flex; flex-direction:column; gap:7px}
-.side.left{border-right:1px solid var(--line)}
-.side.right{border-left:1px solid var(--line)}
-.h{font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; color:var(--muted); font-weight:600; margin:3px 0 6px}
-.h+.h{margin-top:14px}
+.prog{margin-top:14px}
+.prog .pct{font-size:40px; font-weight:600; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums}
+.prog .sub{font-size:11.5px; color:var(--muted); margin:4px 0 10px}
+.track{height:6px; border-radius:99px; background:var(--sunken); overflow:hidden; display:flex}
+.track i{display:block; height:100%; transition:width .5s}
 
-.sv{
-  display:flex; align-items:center; gap:9px; padding:7px 8px; border-radius:9px; cursor:pointer;
-  border:1px solid transparent; transition:background .12s,border-color .12s;
-}
-.sv:hover{background:var(--sunken)}
-.sv.on{background:var(--sunken); border-color:var(--ring)}
-.av{
-  width:25px;height:25px;border-radius:99px;display:grid;place-items:center;flex:none;
-  font-size:10.5px;font-weight:650;color:#fff;letter-spacing:.02em;
-}
-.sv .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px}
-.sv .ct{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums}
+.h{font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); font-weight:600; margin:18px 0 7px;
+   display:flex; align-items:center; gap:10px}
+.h::before,.h::after{content:""; flex:1; height:1px; background:var(--line)}
 
-.stat{display:flex; align-items:baseline; justify-content:space-between; padding:5px 8px; border-radius:8px}
-.stat:hover{background:var(--sunken)}
-.stat .l{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
-.swatch{width:9px;height:9px;border-radius:2.5px;flex:none}
-.stat .v{font-variant-numeric:tabular-nums; font-weight:600; font-size:13.5px}
+.rows{display:grid; gap:2px}
+.rows.two{grid-template-columns:1fr 1fr; gap:4px}
+.row{
+  display:flex; align-items:center; gap:9px; width:100%; padding:6px 9px; border-radius:9px; cursor:pointer;
+  border:1px solid transparent; background:transparent; text-align:left; font-size:13px; color:var(--ink-2);
+}
+.row:hover{background:var(--sunken); color:var(--ink)}
+.row.on{background:var(--sunken); border-color:var(--ring); color:var(--ink)}
+.row .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.row .v{font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink); font-size:12.5px}
+.swatch{width:9px; height:9px; border-radius:99px; flex:none; display:inline-block}
+.av{width:22px; height:22px; border-radius:99px; display:grid; place-items:center; flex:none; font-size:9.5px; font-weight:700; color:#fff}
 
-.prog{margin:12px 2px 2px}
-.prog .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
-.prog .pct{font-size:25px;font-weight:600;letter-spacing:-.025em}
-.prog .sub{font-size:11.5px;color:var(--muted)}
-.track{height:6px;border-radius:99px;background:var(--sunken);overflow:hidden;display:flex}
-.track i{display:block;height:100%}
+.feed{margin-top:16px; padding:9px 12px; border-radius:10px; background:var(--sunken); min-height:38px;
+  display:flex; align-items:center; justify-content:center; overflow:hidden}
+.feedline{font-size:12px; color:var(--ink-2); display:flex; align-items:center; gap:8px; min-width:0; animation:slide .4s ease}
+.feedline span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.feedline b{color:var(--ink); font-weight:600}
+.feedline .t{color:var(--muted); font-variant-numeric:tabular-nums; font-size:11px; flex:none}
+@keyframes slide{from{opacity:0; transform:translateY(5px)}to{opacity:1; transform:none}}
 
-/* ---------- kaart ---------- */
-.mapbox{position:relative; background:var(--sunken); overflow:hidden}
-#map{display:block;width:100%;height:100%}
-.chips{
-  position:absolute; left:50%; transform:translateX(-50%); bottom:13px; display:flex; gap:6px;
-  background:var(--surface); border:1px solid var(--ring); border-radius:99px; padding:4px;
-  box-shadow:0 8px 24px -14px var(--shadow);
+.foot{margin-top:14px; font-size:11.5px; color:var(--muted); display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap}
+.foot a{color:inherit}
+.pulse{width:7px; height:7px; border-radius:99px; background:var(--c-bezig); display:inline-block; animation:p 2.4s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(235,104,52,.5)}70%{box-shadow:0 0 0 7px rgba(235,104,52,0)}100%{box-shadow:0 0 0 0 rgba(235,104,52,0)}}
+
+/* ---------- zwevende knoppen ---------- */
+.tools{position:absolute; right:16px; top:16px; display:grid; gap:6px}
+.tools button{
+  width:34px; height:34px; border-radius:9px; border:1px solid var(--ring); background:var(--glass);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); cursor:pointer; font-size:16px; line-height:1;
+  display:grid; place-items:center; padding:0; color:var(--ink-2); box-shadow:0 6px 16px -10px var(--shadow);
 }
-.chip{
-  border:0; background:transparent; color:var(--ink-2); font:inherit; font-size:12px;
-  padding:5px 12px; border-radius:99px; cursor:pointer; display:inline-flex; align-items:center;
-  gap:6px; white-space:nowrap;
+.tools button:hover{color:var(--ink)}
+.tools .gap{margin-top:6px}
+.dock{position:absolute; right:16px; bottom:16px; display:grid; gap:8px; justify-items:end}
+.legend{
+  display:flex; gap:14px; align-items:center; padding:8px 14px;
+  background:var(--glass); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border:1px solid var(--ring); border-radius:99px; font-size:11.5px; color:var(--ink-2); box-shadow:0 6px 16px -10px var(--shadow);
 }
-.chip:hover{color:var(--ink)}
-.chip.on{background:var(--sunken); color:var(--ink); font-weight:600}
-.scale{
-  position:absolute; left:13px; bottom:14px; font-size:10.5px; color:var(--muted);
-  display:flex; align-items:center; gap:6px; letter-spacing:.03em;
+.legend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.legend i{width:11px; height:11px; border-radius:3px; border:1px solid var(--muted); display:inline-block}
+.legend em{font-style:normal; font-size:10px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); font-weight:600}
+.legend button{border:0; background:none; padding:0; cursor:pointer; font-size:11.5px; color:var(--ink-2); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; opacity:.38}
+.legend button.on{opacity:1}
+.legend button:hover{color:var(--ink)}
+.legend button i{width:14px; height:3px; border:0; border-radius:2px}
+.leiding{fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; opacity:.85; pointer-events:none; transition:stroke-width .15s}
+.leiding.on{stroke-width:4; opacity:1; filter:drop-shadow(0 0 3px currentColor)}
+.raak{fill:none; stroke:transparent; stroke-width:5; cursor:pointer; pointer-events:stroke}
+.raak:hover{stroke:var(--sunken)}
+.sel{
+  position:absolute; right:62px; top:16px; width:262px; padding:13px 15px 11px; border-radius:14px;
+  background:var(--glass); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  border:1px solid var(--ring); box-shadow:0 20px 44px -22px var(--shadow); animation:slide .25s ease;
 }
-.scale i{display:block;width:44px;height:1px;background:var(--muted);position:relative}
-.scale i::before,.scale i::after{content:'';position:absolute;width:1px;height:5px;background:var(--muted);top:-2px}
-.scale i::before{left:0}.scale i::after{right:0}
+.sel .adr{font-weight:600; font-size:14px; margin-bottom:7px; display:flex; align-items:center; gap:9px}
+.sel .streep{width:18px; height:4px; border-radius:2px; display:inline-block}
+.sel .r{display:flex; justify-content:space-between; gap:14px; font-size:12px; color:var(--ink-2); line-height:1.85}
+.sel .r b{color:var(--ink); font-weight:600; text-align:right}
+.sel .geen{font-size:11px; color:var(--muted); margin-top:6px}
+.sel button{position:absolute; right:9px; top:8px; border:0; background:none; cursor:pointer; font-size:17px; line-height:1; color:var(--muted); padding:4px}
+.sel button:hover{color:var(--ink)}
 
 .tip{
-  position:fixed; pointer-events:none; opacity:0; transform:translateY(3px); transition:opacity .1s,transform .1s;
-  background:var(--surface); border:1px solid var(--ring); border-radius:10px; padding:9px 11px;
-  box-shadow:0 14px 34px -14px var(--shadow); z-index:40; min-width:168px;
+  position:fixed; pointer-events:none; opacity:0; transform:translateY(3px); transition:opacity .1s, transform .1s;
+  background:var(--solid); border:1px solid var(--ring); border-radius:10px; padding:9px 11px;
+  box-shadow:0 14px 34px -14px var(--shadow); z-index:40; min-width:176px;
 }
 .tip .adr{font-weight:600; font-size:13px; margin-bottom:5px}
-.tip .row{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--ink-2);line-height:1.7}
-.tip .row b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.tip .r{display:flex; justify-content:space-between; gap:16px; font-size:12px; color:var(--ink-2); line-height:1.7}
+.tip .r b{color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums}
+.tip .geen{font-size:12px; color:var(--muted)}
 
-/* ---------- feed ---------- */
-.feed{border-top:1px solid var(--line); padding:9px 15px; display:flex; align-items:center; gap:11px; min-height:40px; overflow:hidden}
-.feed .h{margin:0}
-.feedline{font-size:12.5px; color:var(--ink-2); display:flex; align-items:center; gap:8px; animation:slide .4s ease}
-@keyframes slide{from{opacity:0;transform:translateX(-7px)}to{opacity:1;transform:none}}
-.feedline .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px}
-
-footer{margin-top:20px; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.8}
-footer .uc{
-  display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ring);border-radius:99px;
-  padding:4px 13px;color:var(--ink-2);font-size:12px;background:var(--surface);
+/* ---------- gsm: kaart bovenaan, kader schuift erover ---------- */
+@media(max-width:760px){
+  body{overflow:auto}
+  .map{bottom:auto; height:58vh}
+  .card{position:relative; left:auto; top:auto; transform:none; width:auto; max-height:none; margin:50vh 12px 14px; padding:24px 18px 14px}
+  .dock,.tools .z{display:none}
+  .sel{position:fixed; z-index:6; left:12px; right:58px; top:12px; width:auto}
+  .tools{position:fixed; z-index:5}
 }
-footer a{color:inherit}
+@media(max-height:760px) and (min-width:761px){
+  .card{padding-top:20px}
+  .switch{margin-top:14px} .proj{margin-top:12px} .h{margin:12px 0 5px} .prog .pct{font-size:32px}
+}
 @media (prefers-reduced-motion: reduce){ *{animation:none!important; transition:none!important} }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <header>
-    <button class="theme" id="themeBtn" aria-label="Wissel tussen licht en donker">◐</button>
-    <div class="mark">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M16 2.6c-5 0-9.1 4-9.1 9.1 0 6.6 9.1 18 9.1 18s9.1-11.4 9.1-18c0-5-4.1-9.1-9.1-9.1z"
-              fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linejoin="round"/>
-        <circle cx="16" cy="11.6" r="3.5" fill="var(--accent)"/>
-      </svg>
-      <b>Mapster</b>
-    </div>
-    <div class="tag">Verdeel en volg veldwerk op de kaart <span class="dot">·</span> elk vakgebied, je eigen inrichting</div>
-    <div class="switch" id="switch" role="tablist" aria-label="Voorbeeldconfiguratie"></div>
-    <div class="switchhint">Zelfde platform, andere inrichting — kies maar</div>
-  </header>
-
-  <section class="console" aria-label="Voorbeeldweergave">
-    <div class="bar">
-      <span class="proj" id="projNaam">—</span>
-      <span class="crumb" id="projCrumb">—</span>
-      <span class="spacer"></span>
-      <span class="live"><i class="pulse"></i> live</span>
-    </div>
-
-    <div class="body">
-      <aside class="side left">
-        <div class="h" id="teamKop">Team</div>
-        <div id="svList"></div>
-        <div class="h">Vandaag</div>
-        <div class="stat"><span class="l" id="kpiDagLabel">Afgewerkt</span><span class="v" id="kpiDag">—</span></div>
-        <div class="stat"><span class="l">Gem. per uur</span><span class="v" id="kpiUur">—</span></div>
-      </aside>
-
-      <div class="mapbox">
-        <svg id="map" viewBox="0 0 940 560" preserveAspectRatio="xMidYMid slice" role="img"
-             aria-label="Kaart met aansluitingen per status"></svg>
-        <div class="scale"><i></i> 100 m</div>
-        <div class="chips" id="chips"></div>
-      </div>
-
-      <aside class="side right">
-        <div class="h">Status</div>
-        <div id="statList"></div>
-        <div class="prog">
-          <div class="top">
-            <span class="pct" id="pct">0%</span>
-            <span class="sub">afgewerkt</span>
-          </div>
-          <div class="track" id="track"></div>
-        </div>
-        <div class="h">Planning</div>
-        <div class="stat"><span class="l">Streefdatum</span><span class="v">12 juni</span></div>
-        <div class="stat"><span class="l">Op schema</span><span class="v" id="schema">—</span></div>
-      </aside>
-    </div>
-
-    <div class="feed">
-      <span class="h">Activiteit</span>
-      <div id="feed"></div>
-    </div>
-  </section>
-
-  <footer>
-    <span class="uc"><span class="pulse" style="background:var(--c-bezig);animation:none"></span> mapster.be — in opbouw</span>
-    <div style="margin-top:9px">Een voorproefje. De rest volgt. — <a href="mailto:mattias@flowfx.be">mattias@flowfx.be</a></div>
-  </footer>
+<div class="map">
+  <svg id="map" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img"
+       aria-label="Voorbeeldkaart met gebouwen, leidingen en werkpunten per status"></svg>
 </div>
 
+<main class="card">
+  <div class="mark">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 2.6c-5 0-9.1 4-9.1 9.1 0 6.6 9.1 18 9.1 18s9.1-11.4 9.1-18c0-5-4.1-9.1-9.1-9.1z"
+            fill="none" stroke="var(--accent)" stroke-width="2.1" stroke-linejoin="round"/>
+      <circle cx="16" cy="11.6" r="3.5" fill="var(--accent)"/>
+    </svg>
+    <b>Mapster</b>
+  </div>
+  <div class="tag">Verdeel en volg veldwerk op de kaart<br><span>Elk vakgebied, je eigen inrichting</span></div>
+
+  <div class="switch" id="switch" role="tablist" aria-label="Voorbeeldconfiguratie"></div>
+
+  <div class="proj"><b id="projNaam">—</b><small id="projCrumb">—</small></div>
+
+  <div class="prog">
+    <div class="pct" id="pct">0%</div>
+    <div class="sub" id="pctSub">—</div>
+    <div class="track" id="track"></div>
+  </div>
+
+  <div class="h">Status</div>
+  <div class="rows two" id="statList"></div>
+
+  <div class="h" id="teamKop">Team</div>
+  <div class="rows two" id="svList"></div>
+
+  <div class="feed" id="feed"></div>
+
+  <div class="foot">
+    <i class="pulse"></i><span>mapster.be — in opbouw</span><span>·</span>
+    <a href="mailto:mattias@flowfx.be">mattias@flowfx.be</a>
+  </div>
+</main>
+
+<div class="tools">
+  <button id="themeBtn" aria-label="Wissel tussen licht en donker">◐</button>
+  <button class="z gap" id="zIn" aria-label="Inzoomen">+</button>
+  <button class="z" id="zUit" aria-label="Uitzoomen">−</button>
+</div>
+<div class="dock">
+  <div class="legend" id="lagen" aria-label="Leidingen aan of uit"></div>
+  <div class="legend" id="legend" aria-label="Gebouwtype"></div>
+</div>
+<aside class="sel" id="sel" hidden></aside>
 <div class="tip" id="tip" role="tooltip"></div>
 
 <script>
@@ -252,341 +237,402 @@ footer a{color:inherit}
   var NS="http://www.w3.org/2000/svg";
   function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
 
-  /* deterministische ruis, zodat de kaart er elke keer hetzelfde uitziet */
+  /* deterministische ruis: de kaart ziet er elke keer hetzelfde uit */
   var seed=20260601;
   function rnd(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}
 
-  /* Eén platform, per bedrijf anders ingericht. Alles hieronder is configuratie:
-     de naam van een object, de statussen, het team, de knooppunten op de kaart. */
+  /* ======================================================================
+     CONFIGURATIE — één platform, per bedrijf anders ingericht
+     ====================================================================== */
   var SCENARIOS=[
-    {
-      id:"ftth", tab:"Fiberuitrol",
-      project:"Deelgebied Noord", crumb:"cluster B4", eenheid:"aansluitingen",
-      teamKop:"Surveyors", kpi:"Opgemeten", hub:"POP", tracé:true,
+    { tab:"Fiberuitrol", project:"Deelgebied Noord", crumb:"cluster B4", eenheid:"aansluitingen",
+      teamKop:"Surveyors", rol:"Surveyor",
       team:["Dries V.","Ilse M.","Karim B.","Wouter D."],
-      status:[
-        {label:"Te doen",    col:"var(--c-open)"},
-        {label:"Toegewezen", col:"var(--c-toegewezen)"},
-        {label:"Bezig",      col:"var(--c-bezig)"},
-        {label:"Klaar",      col:"var(--c-klaar)"},
-        {label:"Aandacht",   col:"var(--c-issue)"}
-      ]
-    },
-    {
-      id:"landmeten", tab:"Landmeten",
-      project:"Verkaveling Zuidakker", crumb:"opmeting fase 2", eenheid:"meetpunten",
-      teamKop:"Landmeters", kpi:"Ingemeten", hub:"BASIS", tracé:false,
+      status:[{label:"Te doen",col:"var(--c-open)"},{label:"Toegewezen",col:"var(--c-toegewezen)"},
+              {label:"Bezig",col:"var(--c-bezig)"},{label:"Klaar",col:"var(--c-klaar)"},
+              {label:"Aandacht",col:"var(--c-issue)"}] },
+    { tab:"Landmeten", project:"Verkaveling Zuidakker", crumb:"opmeting fase 2", eenheid:"meetpunten",
+      teamKop:"Landmeters", rol:"Landmeter",
       team:["Tom R.","Sara L.","Bjorn V.","Nele D."],
-      status:[
-        {label:"In te meten", col:"var(--c-open)"},
-        {label:"Gepland",     col:"var(--c-toegewezen)"},
-        {label:"Ingemeten",   col:"var(--c-bezig)"},
-        {label:"Gecontroleerd",col:"var(--c-klaar)"},
-        {label:"Afgekeurd",   col:"var(--c-issue)"}
-      ]
-    },
-    {
-      id:"inspectie", tab:"Inspectie",
-      project:"Wegeninspectie Centrum", crumb:"ronde 14", eenheid:"inspectiepunten",
-      teamKop:"Inspecteurs", kpi:"Geïnspecteerd", hub:"DEPOT", tracé:false,
+      status:[{label:"In te meten",col:"var(--c-open)"},{label:"Gepland",col:"var(--c-toegewezen)"},
+              {label:"Ingemeten",col:"var(--c-bezig)"},{label:"Gecontroleerd",col:"var(--c-klaar)"},
+              {label:"Afgekeurd",col:"var(--c-issue)"}] },
+    { tab:"Inspectie", project:"Wegeninspectie Centrum", crumb:"ronde 14", eenheid:"inspectiepunten",
+      teamKop:"Inspecteurs", rol:"Inspecteur",
       team:["Marc T.","Hanne S.","Joris P.","Lies W."],
-      status:[
-        {label:"Gepland",      col:"var(--c-open)"},
-        {label:"Onderweg",     col:"var(--c-toegewezen)"},
-        {label:"Opgenomen",    col:"var(--c-bezig)"},
-        {label:"In orde",      col:"var(--c-klaar)"},
-        {label:"Herstel nodig",col:"var(--c-issue)"}
-      ]
-    },
-    {
-      id:"nuts", tab:"Nutswerken",
-      project:"Vervanging waterleiding", crumb:"lot 3", eenheid:"werkposten",
-      teamKop:"Ploegen", kpi:"Afgewerkt", hub:"WERF", tracé:true,
+      status:[{label:"Gepland",col:"var(--c-open)"},{label:"Onderweg",col:"var(--c-toegewezen)"},
+              {label:"Opgenomen",col:"var(--c-bezig)"},{label:"In orde",col:"var(--c-klaar)"},
+              {label:"Herstel nodig",col:"var(--c-issue)"}] },
+    { tab:"Nutswerken", project:"Vervanging waterleiding", crumb:"lot 3", eenheid:"werkposten",
+      teamKop:"Ploegen", rol:"Ploeg",
       team:["Ploeg A","Ploeg B","Ploeg C","Ploeg D"],
-      status:[
-        {label:"Nog te starten", col:"var(--c-open)"},
-        {label:"Ingepland",      col:"var(--c-toegewezen)"},
-        {label:"In uitvoering",  col:"var(--c-bezig)"},
-        {label:"Opgeleverd",     col:"var(--c-klaar)"},
-        {label:"Geblokkeerd",    col:"var(--c-issue)"}
-      ]
-    }
+      status:[{label:"Nog te starten",col:"var(--c-open)"},{label:"Ingepland",col:"var(--c-toegewezen)"},
+              {label:"In uitvoering",col:"var(--c-bezig)"},{label:"Opgeleverd",col:"var(--c-klaar)"},
+              {label:"Geblokkeerd",col:"var(--c-issue)"}] }
   ];
   var TEAMKLEUR=["#2a78d6","#eb6834","#1baf7a","#8a63d2"];
-  var SC=SCENARIOS[0], STATUS=[], SURVEYORS=[];
-  var STRATEN=["Lindelaan","Kerkstraat","Beukendreef","Molenweg","Veldstraat","Hoogkamer","Steenweg"];
+  var TYPES={woning:"Woning",appartement:"Appartement",handel:"Handel",publiek:"Publiek",bedrijf:"Bedrijf"};
 
+  /* stratenplan: naam, breedte, knikpunten, posities van het label (% langs de straat) */
+  var W=1600,H=1000, CENTRUM=[820,470];
+  var STREETS=[
+    {n:"Lindelaan",  w:22,p:[[-100,170],[820,470],[1700,790]],                 lab:[34,77]},
+    {n:"Kerkstraat", w:20,p:[[700,-100],[820,470],[930,1100]],                 lab:[21,80]},
+    {n:"Molenweg",   w:18,p:[[820,470],[1700,330]],                            lab:[30]},
+    {n:"Veldstraat", w:18,p:[[-100,960],[820,470]],                            lab:[66]},
+    {n:"Beukendreef",w:16,p:[[1240,-100],[1330,389],[1400,681],[1450,1100]],   lab:[22,86]},
+    {n:"Hoogkamer",  w:14,p:[[300,-100],[380,326]],                            lab:[52]},
+    {n:"Steenweg",   w:14,p:[[400,694],[470,1100]],                            lab:[40]}
+  ];
+  var PARK=[[1010,500],[1240,462],[1290,585],[1080,530]];
+
+  /* leidingen in KLIP-stijl: per thema een kleur, een plaats in de straat en de straten waar ze ligt */
+  var THEMAS=[
+    {id:"elek", naam:"Elektriciteit",col:"#d8403c",off: 7.5,beheer:"Netbeheerder elektriciteit",soort:"Laagspanning",    mat:"EAXVB 4×150",diepte:"0,7 m",str:[0,1,2,3,4,5,6]},
+    {id:"gas",  naam:"Aardgas",      col:"#dfae00",off:-4,  beheer:"Gasnetbeheerder",           soort:"Lagedruk",        mat:"PE Ø110",    diepte:"0,9 m",str:[0,1,2,4]},
+    {id:"water",naam:"Drinkwater",   col:"#2f86e0",off: 4,  beheer:"Watermaatschappij",         soort:"Distributieleiding",mat:"PVC Ø160", diepte:"1,1 m",str:[0,1,2,3,4,6]},
+    {id:"tel",  naam:"Telecom",      col:"#22a35a",off:-7.5,beheer:"Telecomoperator",           soort:"Wachtbuis",       mat:"HDPE Ø50",   diepte:"0,6 m",str:[0,1,3,4,6]},
+    {id:"riool",naam:"Riolering",    col:"#a8683f",off: 0,  beheer:"Rioolbeheerder",            soort:"Gravitaire leiding",mat:"Beton Ø400",diepte:"2,2 m",str:[0,1,2,3]}
+  ];
+
+  /* ======================================================================
+     KAART OPBOUWEN
+     ====================================================================== */
   var map=document.getElementById("map"), tip=document.getElementById("tip");
-  var W=940,H=560;
+  var gBase=el("g",{}), gRoad=el("g",{}), gNet=el("g",{}),
+      gLbl=el("g",{}), gBld=el("g",{}), gTop=el("g",{"pointer-events":"none"});
+  [gBase,gRoad,gNet,gLbl,gBld,gTop].forEach(function(g){map.appendChild(g);});
 
-  /* ---------- geometrie: straten, percelen, aansluitingen ---------- */
-  var hStreets=[118,250,382,500], vStreets=[190,420,640,840];
-  var punten=[];
+  gBase.appendChild(el("rect",{x:-200,y:-200,width:W+400,height:H+400,fill:"var(--paper)"}));
+  gBase.appendChild(el("polygon",{points:PARK.join(" "),fill:"var(--park)",stroke:"var(--park)",
+    "stroke-width":14,"stroke-linejoin":"round"}));
 
-  var gBase=el("g",{}), gBld=el("g",{}), gRoad=el("g",{}), gNet=el("g",{}),
-      gLbl=el("g",{}), gPts=el("g",{});
-  [gBase,gBld,gRoad,gNet,gLbl,gPts].forEach(function(g){map.appendChild(g);});
-
-  gBase.appendChild(el("rect",{x:0,y:0,width:W,height:H,fill:"var(--paper)"}));
-  gBase.appendChild(el("path",{d:"M0 0 H300 V58 Q180 96 0 78 Z",fill:"var(--green)"}));
-  gBase.appendChild(el("path",{d:"M840 560 V430 Q900 392 940 410 V560 Z",fill:"var(--green)"}));
-  gBase.appendChild(el("path",{d:"M0 512 Q230 480 430 528 T940 510 V560 H0 Z",fill:"var(--water)"}));
-
-  /* bouwblokken tussen de straten, met individuele huisvolumes */
-  function blok(x0,y0,x1,y1){
-    gBase.appendChild(el("rect",{x:x0,y:y0,width:x1-x0,height:y1-y0,fill:"var(--parcel)"}));
+  /* --- botsingen: rechthoeken onder een hoek, via scheidende assen --- */
+  function rect(cx,cy,ux,uy,l,d){
+    var hx=ux*l/2,hy=uy*l/2,nx=-uy*d/2,ny=ux*d/2;
+    return [[cx-hx-nx,cy-hy-ny],[cx+hx-nx,cy+hy-ny],[cx+hx+nx,cy+hy+ny],[cx-hx+nx,cy-hy+ny]];
   }
-  var xs=[-20].concat(vStreets).concat([W+20]), ys=[-20].concat(hStreets).concat([H+20]);
-  for(var a=0;a<xs.length-1;a++) for(var b=0;b<ys.length-1;b++)
-    blok(xs[a]+13,ys[b]+13,xs[a+1]-13,ys[b+1]-13);
-
-  /* huisvolumes langs de straatkanten */
-  hStreets.forEach(function(y){
-    for(var x=16;x<W-16;x+=20+rnd()*13){
-      [-1,1].forEach(function(z){
-        if(rnd()<0.18) return;
-        var w=11+rnd()*7, d=9+rnd()*7;
-        gBld.appendChild(el("rect",{x:x,y:y+z*(14+rnd()*3)-(z<0?d:0),width:w,height:d,
-          rx:1.2,fill:"var(--bldg)"}));
-      });
+  function proj(P,ax,ay){var mn=1e9,mx=-1e9;for(var i=0;i<P.length;i++){var v=P[i][0]*ax+P[i][1]*ay;if(v<mn)mn=v;if(v>mx)mx=v;}return [mn,mx];}
+  function raakt(A,B){
+    var S=[A,B];
+    for(var k=0;k<2;k++){var q=S[k];
+      for(var i=0;i<q.length;i++){
+        var a=q[i],b=q[(i+1)%q.length],ax=a[1]-b[1],ay=b[0]-a[0];
+        var r1=proj(A,ax,ay),r2=proj(B,ax,ay);
+        if(r1[1]<=r2[0]||r2[1]<=r1[0]) return false;
+      }}
+    return true;
+  }
+  function omtrek(P){
+    var cx=0,cy=0,r=0,i;
+    for(i=0;i<P.length;i++){cx+=P[i][0];cy+=P[i][1];} cx/=P.length; cy/=P.length;
+    for(i=0;i<P.length;i++) r=Math.max(r,Math.hypot(P[i][0]-cx,P[i][1]-cy));
+    return {p:P,cx:cx,cy:cy,r:r};
+  }
+  var obst=[];
+  function blokkeer(P,own){var o=omtrek(P);o.own=own;obst.push(o);}
+  function vrij(P,own){
+    var t=omtrek(P);
+    for(var i=0;i<obst.length;i++){var o=obst[i];
+      if(own!==null&&o.own===own) continue;
+      if(Math.hypot(o.cx-t.cx,o.cy-t.cy)>o.r+t.r) continue;
+      if(raakt(P,o.p)) return false;
     }
-  });
-
-  /* straten: casing + wegdek */
-  function straat(d,breed){
-    gRoad.appendChild(el("path",{d:d,stroke:"var(--streetline)","stroke-width":breed+4,fill:"none","stroke-linecap":"round"}));
-    gRoad.appendChild(el("path",{d:d,stroke:"var(--street)","stroke-width":breed,fill:"none","stroke-linecap":"round"}));
+    return true;
   }
-  var hPaths=[], vPaths=[];
-  hStreets.forEach(function(y,i){
-    var d="M-20 "+y+" Q"+(W/2)+" "+(y+(i%2?8:-8))+" "+(W+20)+" "+y;
-    hPaths.push(d); straat(d, i===1?16:11);
-  });
-  vStreets.forEach(function(x,i){
-    var d="M"+x+" -20 Q"+(x+(i%2?-9:9))+" "+(H/2)+" "+x+" "+(H+20);
-    straat(d, i===2?14:10);
-  });
+  function afstSeg(px,py,a,b){
+    var dx=b[0]-a[0],dy=b[1]-a[1],t=((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy);
+    t=Math.max(0,Math.min(1,t));
+    return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy);
+  }
 
-  /* straatnamen langs de horizontale assen */
-  hPaths.forEach(function(d,i){
-    var id="sp"+i;
-    var defs=el("defs",{}); var p=el("path",{id:id,d:d}); defs.appendChild(p); gLbl.appendChild(defs);
-    var t=el("text",{style:"font:600 10.5px system-ui;fill:var(--maplabel);letter-spacing:.14em"});
-    var tp=el("textPath",{href:"#"+id,startOffset:(18+i*17)+"%"});
-    tp.textContent=STRATEN[i].toUpperCase();
-    t.appendChild(tp); gLbl.appendChild(t);
-  });
-
-  /* POP en hoofdtracé */
-  var pop={x:420,y:250};
-  [ "M420 250 H190 V118",
-    "M420 250 H640 V382 H840",
-    "M420 250 V500 H190" ].forEach(function(d){
-    gNet.appendChild(el("path",{d:d,stroke:"var(--accent)","stroke-width":3.4,fill:"none",opacity:.22,
+  /* --- straten --- */
+  blokkeer(PARK,null);
+  STREETS.forEach(function(s,si){
+    var d="M"+s.p.map(function(q){return q[0]+" "+q[1];}).join(" L");
+    gRoad.appendChild(el("path",{d:d,stroke:"var(--road)","stroke-width":s.w,fill:"none",
       "stroke-linecap":"round","stroke-linejoin":"round"}));
-    gNet.appendChild(el("path",{d:d,stroke:"var(--accent)","stroke-width":1.6,fill:"none",opacity:.75,
-      "stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":"7 5"}));
+    for(var k=0;k<s.p.length-1;k++){
+      var a=s.p[k],b=s.p[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      blokkeer(rect((a[0]+b[0])/2,(a[1]+b[1])/2,(b[0]-a[0])/L,(b[1]-a[1])/L,L+s.w,s.w+5),null);
+    }
+    var defs=el("defs",{}); defs.appendChild(el("path",{id:"sp"+si,d:d})); gLbl.appendChild(defs);
+    s.lab.forEach(function(off){
+      var t=el("text",{class:"straat"}), tp=el("textPath",{href:"#sp"+si,startOffset:off+"%"});
+      tp.textContent=s.n.toUpperCase(); t.appendChild(tp); gLbl.appendChild(t);
+    });
   });
 
-  /* aansluitingen langs de straten */
-  var idx=0;
-  hStreets.forEach(function(y,si){
-    for(var x=52;x<W-40;x+=32+rnd()*15){
-      [-1,1].forEach(function(zij){
-        if(rnd()<0.2) return;
-        punten.push({
-          id:idx++, x:x+rnd()*6, y:y+zij*(17.5+rnd()*3),
-          adr:STRATEN[si%STRATEN.length]+" "+(2+Math.floor(rnd()*120)),
-          st:"open", sv:null, tijd:null
-        });
+  /* --- leidingen: evenwijdig aan de straatas, selecteerbaar --- */
+  function schuif(p,o){
+    function nrm(a,b){var L=Math.hypot(b[0]-a[0],b[1]-a[1]);return [-(b[1]-a[1])/L,(b[0]-a[0])/L];}
+    return p.map(function(q,i){
+      var n1=nrm(p[Math.max(i-1,0)],p[Math.max(i,1)]), n2=nrm(p[Math.min(i,p.length-2)],p[Math.min(i+1,p.length-1)]);
+      var mx=n1[0]+n2[0], my=n1[1]+n2[1], L=Math.hypot(mx,my); mx/=L; my/=L;
+      var k=o/(mx*n1[0]+my*n1[1]);
+      return [q[0]+mx*k,q[1]+my*k];
+    });
+  }
+  var leidingen=[], gekozen=null;
+  THEMAS.forEach(function(th){
+    th.g=el("g",{}); gNet.appendChild(th.g);
+    th.str.forEach(function(si,k){
+      var s=STREETS[si], p=schuif(s.p,th.off), len=0;
+      for(var i=0;i<p.length-1;i++) len+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);
+      var d="M"+p.map(function(q){return q[0].toFixed(1)+" "+q[1].toFixed(1);}).join(" L");
+      var L={th:th,straat:s.n,len:Math.round(len*.45),ref:th.id.toUpperCase()+"-"+(1041+si*37+k*5)};
+      L.lijn=el("path",{class:"leiding",d:d,stroke:th.col});
+      L.raak=el("path",{class:"raak",d:d});
+      L.raak.addEventListener("mousemove",function(ev){
+        if(sleept) return;
+        zetTip(ev,'<div class="adr">'+th.naam+'</div><div class="r"><span>'+s.n+'</span><b>'+L.len+' m</b></div><div class="geen">Klik voor details</div>');
       });
+      L.raak.addEventListener("mouseleave",function(){tip.style.opacity=0;});
+      L.raak.addEventListener("click",function(ev){ev.stopPropagation(); if(!sleept) kies(L);});
+      th.g.appendChild(L.lijn); th.g.appendChild(L.raak); leidingen.push(L);
+    });
+  });
+  var sel=document.getElementById("sel");
+  function kies(L){
+    if(gekozen) gekozen.lijn.classList.remove("on");
+    gekozen=(L===gekozen)?null:L;
+    if(!gekozen){sel.hidden=true;return;}
+    L.lijn.classList.add("on"); tip.style.opacity=0;
+    sel.innerHTML='<button id="selX" aria-label="Sluiten">×</button>'+
+      '<div class="adr"><i class="streep" style="background:'+L.th.col+'"></i>'+L.th.naam+'</div>'+
+      '<div class="r"><span>Referentie</span><b>'+L.ref+'</b></div>'+
+      '<div class="r"><span>Straat</span><b>'+L.straat+'</b></div>'+
+      '<div class="r"><span>Beheerder</span><b>'+L.th.beheer+'</b></div>'+
+      '<div class="r"><span>Soort</span><b>'+L.th.soort+'</b></div>'+
+      '<div class="r"><span>Materiaal</span><b>'+L.th.mat+'</b></div>'+
+      '<div class="r"><span>Diepte</span><b>'+L.th.diepte+'</b></div>'+
+      '<div class="r"><span>Lengte</span><b>'+L.len+' m</b></div>'+
+      '<div class="geen">Voorbeelddata</div>';
+    sel.hidden=false;
+    document.getElementById("selX").addEventListener("click",function(){kies(L);});
+  }
+  map.addEventListener("click",function(){ if(gekozen&&!sleept) kies(gekozen); });
+
+  /* --- gebouwen: rijwoningen langs elke straatkant --- */
+  var gebouwen=[];
+  function kiesType(cx,cy){
+    var r=rnd(), centrum=Math.hypot(cx-CENTRUM[0],cy-CENTRUM[1])<230;
+    if(centrum) return r<.36?"handel":r<.52?"appartement":r<.58?"publiek":"woning";
+    return r<.07?"handel":r<.16?"appartement":r<.19?"publiek":r<.215?"bedrijf":"woning";
+  }
+  function voegToe(polys,cx,cy,adr,type,nr,breed){
+    var g={id:gebouwen.length,polys:polys,cx:cx,cy:cy,adr:adr,type:type,nr:nr,breed:breed,punt:false};
+    gebouwen.push(g); return g;
+  }
+  STREETS.forEach(function(s){
+    var nr=[-1,0];
+    for(var k=0;k<s.p.length-1;k++){
+      var a=s.p[k],b=s.p[k+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),
+          ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L,nx=-uy,ny=ux;
+      for(var zi=0;zi<2;zi++){
+        var z=zi?-1:1, t=4+rnd()*12;
+        while(t<L-10){
+          var fw=14+rnd()*11, d=26+rnd()*22, sb=s.w/2+3.5;
+          if(rnd()<0.07) t+=8+rnd()*18;
+          var m=t+fw/2, cx=a[0]+ux*m+nx*z*(sb+d/2), cy=a[1]+uy*m+ny*z*(sb+d/2);
+          nr[zi]+=2; t+=fw;
+          if(cx<-30||cx>W+30||cy<-30||cy>H+30) continue;
+          if(!vrij(rect(cx,cy,ux,uy,fw-.6,d),null)) continue;
+          var g=voegToe([rect(cx,cy,ux,uy,fw,d)],cx,cy,s.n+" "+nr[zi],kiesType(cx,cy),nr[zi],fw);
+          blokkeer(rect(cx,cy,ux,uy,fw,d),g.id);
+          if(rnd()<0.5){                       /* achterbouw */
+            var aw=fw*(.45+rnd()*.4), ad=7+rnd()*15, off=(rnd()<.5?-1:1)*(fw-aw)/2,
+                ax=cx+ux*off+nx*z*(d/2+ad/2), ay=cy+uy*off+ny*z*(d/2+ad/2);
+            if(vrij(rect(ax,ay,ux,uy,aw,ad),g.id)){
+              g.polys.push(rect(ax,ay,ux,uy,aw,ad)); blokkeer(rect(ax,ay,ux,uy,aw,ad),g.id);
+            }
+          }
+        }
+      }
     }
   });
 
-  /* startverdeling: realistisch gemengd. si = index in de statuslijst van de configuratie */
-  punten.forEach(function(p){
+  /* --- grotere volumes in de binnengebieden --- */
+  var HOEK=[0.315,-0.49,-0.16,1.36], GROOT=["bedrijf","publiek","appartement","bedrijf","handel"];
+  for(var n=0;n<110;n++){
+    var hk=HOEK[Math.floor(rnd()*HOEK.length)], l=44+rnd()*70, dd=28+rnd()*40,
+        bx=30+rnd()*(W-60), by=30+rnd()*(H-60), ux=Math.cos(hk), uy=Math.sin(hk);
+    if(!vrij(rect(bx,by,ux,uy,l+16,dd+16),null)) continue;
+    var best=null, bd=1e9;
+    STREETS.forEach(function(s){for(var k=0;k<s.p.length-1;k++){var q=afstSeg(bx,by,s.p[k],s.p[k+1]);if(q<bd){bd=q;best=s;}}});
+    var num=1+Math.floor(rnd()*140);
+    var G=voegToe([rect(bx,by,ux,uy,l,dd)],bx,by,best.n+" "+num+"A",GROOT[Math.floor(rnd()*GROOT.length)],num+"A",l);
+    G.groot=true; blokkeer(rect(bx,by,ux,uy,l,dd),G.id);
+  }
+
+  /* --- werkpunten: niet elk gebouw zit in het project --- */
+  var punten=[];
+  gebouwen.forEach(function(g){
+    var binnen=g.cx>15&&g.cx<W-15&&g.cy>15&&g.cy<H-15;
+    if(!binnen||rnd()>(g.groot?.8:.6)) return;
+    g.punt=true; g.tijd=null;
     var r=rnd();
-    if(r<0.42){ p.si=3; p.sv=Math.floor(rnd()*4); }
-    else if(r<0.56){ p.si=2; p.sv=Math.floor(rnd()*4); }
-    else if(r<0.78){ p.si=1; p.sv=Math.floor(rnd()*4); }
-    else if(r<0.82){ p.si=4; p.sv=Math.floor(rnd()*4); }
-    else { p.si=0; p.sv=null; }
+    if(r<0.42){g.si=3;g.sv=Math.floor(rnd()*4);}
+    else if(r<0.56){g.si=2;g.sv=Math.floor(rnd()*4);}
+    else if(r<0.78){g.si=1;g.sv=Math.floor(rnd()*4);}
+    else if(r<0.82){g.si=4;g.sv=Math.floor(rnd()*4);}
+    else{g.si=0;g.sv=null;}
+    punten.push(g);
   });
 
-  /* tekenen */
-  var nodes={};
-  punten.forEach(function(p){
-    var g=el("g",{class:"pt",style:"cursor:pointer"});
-    var halo=el("circle",{cx:p.x,cy:p.y,r:9,opacity:0});
-    var dot=el("circle",{cx:p.x,cy:p.y,r:4.1,stroke:"var(--surface)","stroke-width":1.6});
-    g.appendChild(halo); g.appendChild(dot);
-    gPts.appendChild(g);
-    nodes[p.id]={g:g,dot:dot,halo:halo};
-
-    g.addEventListener("mousemove",function(ev){ toon(ev,p); });
-    g.addEventListener("mouseleave",function(){ tip.style.opacity=0; });
+  /* --- tekenen --- */
+  gebouwen.forEach(function(g){
+    var grp=el("g",{class:"b"});
+    g.polys.forEach(function(P){
+      grp.appendChild(el("polygon",{class:"t-"+g.type,points:P.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1);}).join(" ")}));
+    });
+    if(g.punt){
+      g.halo=el("circle",{class:"halo",cx:g.cx,cy:g.cy,r:13,opacity:0});
+      g.dot=el("circle",{class:"dot",cx:g.cx,cy:g.cy,r:4.6});
+      grp.appendChild(g.halo); grp.appendChild(g.dot);
+    }else if(g.breed>16&&rnd()<.6){
+      var t=el("text",{class:"nr",x:g.cx,y:g.cy}); t.textContent=g.nr; grp.appendChild(t);
+    }
+    grp.addEventListener("mousemove",function(ev){ if(!sleept) toon(ev,g); });
+    grp.addEventListener("mouseleave",function(){ tip.style.opacity=0; });
+    grp.addEventListener("click",function(ev){ toon(ev,g); });
+    gBld.appendChild(grp);
   });
 
-  /* POP-marker bovenop */
-  var gp=el("g",{});
-  gp.appendChild(el("circle",{cx:pop.x,cy:pop.y,r:16,fill:"var(--accent)",opacity:.14}));
-  gp.appendChild(el("rect",{x:pop.x-8,y:pop.y-8,width:16,height:16,rx:4,
-    fill:"var(--accent)",stroke:"var(--surface)","stroke-width":2}));
-  var hubLabel=el("text",{x:pop.x,y:pop.y-20,"text-anchor":"middle",
-    style:"font:700 10.5px system-ui;fill:var(--ink-2);letter-spacing:.1em;"+
-          "paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round"});
-  gp.appendChild(hubLabel);
-  gPts.appendChild(gp);
-
-  /* ---------- tooltip ---------- */
-  function toon(ev,p){
-    var s=STATUS[p.si];
-    tip.innerHTML='<div class="adr">'+p.adr+'</div>'+
-      '<div class="row"><span>Status</span><b style="color:'+s.col+'">'+s.label+'</b></div>'+
-      '<div class="row"><span>'+SC.teamKop.replace(/s$/,"")+'</span><b>'+(p.sv===null?"—":SURVEYORS[p.sv].naam)+'</b></div>'+
-      '<div class="row"><span>Bijgewerkt</span><b>'+(p.tijd||"vandaag")+'</b></div>';
-    tip.style.opacity=1; tip.style.transform="none";
-    var r=tip.getBoundingClientRect();
-    var x=ev.clientX+15, y=ev.clientY-r.height-13;
+  /* ======================================================================
+     TOOLTIP
+     ====================================================================== */
+  var SC=SCENARIOS[0], STATUS=[], TEAM=[];
+  function toon(ev,g){
+    var h='<div class="adr">'+g.adr+'</div><div class="r"><span>Type</span><b>'+TYPES[g.type]+'</b></div>';
+    if(g.punt){
+      var s=STATUS[g.si];
+      h+='<div class="r"><span>Status</span><b style="color:'+s.col+'">'+s.label+'</b></div>'+
+         '<div class="r"><span>'+SC.rol+'</span><b>'+(g.sv===null?"—":TEAM[g.sv].naam)+'</b></div>'+
+         '<div class="r"><span>Bijgewerkt</span><b>'+(g.tijd||"vandaag")+'</b></div>';
+    }else h+='<div class="geen">Niet in dit project</div>';
+    zetTip(ev,h);
+  }
+  function zetTip(ev,h){
+    tip.innerHTML=h; tip.style.opacity=1; tip.style.transform="none";
+    var r=tip.getBoundingClientRect(), x=ev.clientX+15, y=ev.clientY-r.height-13;
     if(x+r.width>innerWidth-10) x=ev.clientX-r.width-15;
     if(y<10) y=ev.clientY+18;
     tip.style.left=x+"px"; tip.style.top=y+"px";
   }
 
-  /* ---------- configuratie toepassen ---------- */
-  var actieveSv=null, actiefFilter=-1;   /* -1 = alles */
-  var svList=document.getElementById("svList"),
-      statList=document.getElementById("statList"),
-      chips=document.getElementById("chips");
+  /* ======================================================================
+     KADER
+     ====================================================================== */
+  var actieveSv=null, actiefFilter=-1;
+  var svList=document.getElementById("svList"), statList=document.getElementById("statList"),
+      feed=document.getElementById("feed"), sw=document.getElementById("switch");
 
   function initialen(n){
     var d=n.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean);
     return (d[0][0]+(d[1]?d[1][0]:"")).toUpperCase();
   }
+  function markeer(lijst,idx){[].forEach.call(lijst.children,function(c,i){c.classList.toggle("on",i===idx);});}
 
   function pasToe(sc){
-    SC=sc;
-    STATUS=sc.status;
-    SURVEYORS=sc.team.map(function(naam,i){ return {id:i,naam:naam,kleur:TEAMKLEUR[i]}; });
+    SC=sc; STATUS=sc.status;
+    TEAM=sc.team.map(function(naam,i){return {id:i,naam:naam,kleur:TEAMKLEUR[i]};});
     actieveSv=null; actiefFilter=-1;
 
     document.getElementById("projNaam").textContent=sc.project;
-    document.getElementById("projCrumb").textContent="/ "+sc.crumb+" / "+punten.length+" "+sc.eenheid;
+    document.getElementById("projCrumb").textContent=sc.crumb+" · "+punten.length+" "+sc.eenheid+" · voorbeelddata";
     document.getElementById("teamKop").textContent=sc.teamKop;
-    document.getElementById("kpiDagLabel").textContent=sc.kpi;
-    hubLabel.textContent=sc.hub;
-    gNet.style.display = sc.tracé ? "" : "none";
-
-    svList.innerHTML="";
-    SURVEYORS.forEach(function(s){
-      var row=document.createElement("div"); row.className="sv";
-      row.innerHTML='<span class="av" style="background:'+s.kleur+'">'+initialen(s.naam)+'</span>'+
-                    '<span class="nm">'+s.naam+'</span><span class="ct" data-ct="'+s.id+'">0</span>';
-      row.addEventListener("click",function(){
-        actieveSv = (actieveSv===s.id)? null : s.id;
-        [].forEach.call(svList.children,function(c,i){ c.classList.toggle("on", i===actieveSv); });
-        verf();
-      });
-      svList.appendChild(row);
-    });
 
     statList.innerHTML="";
     STATUS.forEach(function(s,i){
-      var row=document.createElement("div"); row.className="stat";
-      row.innerHTML='<span class="l"><i class="swatch" style="background:'+s.col+'"></i>'+s.label+'</span>'+
-                    '<span class="v" data-st="'+i+'">0</span>';
-      statList.appendChild(row);
+      var b=document.createElement("button"); b.className="row";
+      b.innerHTML='<i class="swatch" style="background:'+s.col+'"></i><span class="nm">'+s.label+'</span><span class="v" data-st="'+i+'">0</span>';
+      b.addEventListener("click",function(){ actiefFilter=(actiefFilter===i)?-1:i; markeer(statList,actiefFilter); verf(); });
+      statList.appendChild(b);
     });
+    if(STATUS.length%2) statList.lastChild.style.gridColumn="1 / -1";
 
-    chips.innerHTML="";
-    [{i:-1,label:"Alles"}].concat(STATUS.map(function(s,i){return {i:i,label:s.label,col:s.col};}))
-      .forEach(function(c){
-        var b=document.createElement("button"); b.className="chip"+(c.i===-1?" on":"");
-        b.innerHTML=(c.col?'<i class="swatch" style="background:'+c.col+'"></i>':'')+c.label;
-        b.addEventListener("click",function(){
-          actiefFilter=c.i;
-          [].forEach.call(chips.children,function(x){x.classList.remove("on");});
-          b.classList.add("on"); verf();
-        });
-        chips.appendChild(b);
-      });
-
+    svList.innerHTML="";
+    TEAM.forEach(function(s){
+      var b=document.createElement("button"); b.className="row";
+      b.innerHTML='<span class="av" style="background:'+s.kleur+'">'+initialen(s.naam)+'</span><span class="nm">'+s.naam+'</span><span class="v" data-ct="'+s.id+'">0</span>';
+      b.addEventListener("click",function(){ actieveSv=(actieveSv===s.id)?null:s.id; markeer(svList,actieveSv); verf(); });
+      svList.appendChild(b);
+    });
     verf();
   }
 
-  var sw=document.getElementById("switch");
   SCENARIOS.forEach(function(sc,i){
     var b=document.createElement("button");
     b.textContent=sc.tab; b.className=i===0?"on":""; b.setAttribute("role","tab");
     b.addEventListener("click",function(){
-      [].forEach.call(sw.children,function(x){x.classList.remove("on");});
-      b.classList.add("on"); pasToe(sc);
-      feed.innerHTML='<div class="feedline"><span class="t">'+klok()+'</span>'+
-                     '<span>configuratie geladen — '+sc.project.toLowerCase()+'</span></div>';
+      markeer(sw,i); pasToe(sc);
+      feed.innerHTML='<div class="feedline"><span class="t">'+klok()+'</span><span>configuratie geladen — '+sc.project.toLowerCase()+'</span></div>';
     });
     sw.appendChild(b);
   });
 
-  /* ---------- render ---------- */
-  function verf(){
-    var telSt=STATUS.map(function(){return 0;}), telSv={};
-    SURVEYORS.forEach(function(s){telSv[s.id]=0;});
+  var lagen=document.getElementById("lagen");
+  lagen.innerHTML='<em>Leidingen</em>';
+  THEMAS.forEach(function(th){
+    var b=document.createElement("button"); b.className="on";
+    b.innerHTML='<i style="background:'+th.col+'"></i>'+th.naam;
+    b.addEventListener("click",function(){
+      var aan=b.classList.toggle("on"); th.g.style.display=aan?"":"none";
+      if(!aan&&gekozen&&gekozen.th===th) kies(gekozen);
+    });
+    lagen.appendChild(b);
+  });
 
+  var leg=document.getElementById("legend");
+  leg.innerHTML='<em>Gebouwen</em>';
+  Object.keys(TYPES).forEach(function(k){
+    leg.innerHTML+='<span><i style="background:var(--b-'+k+')"></i>'+TYPES[k]+'</span>';
+  });
+
+  function verf(){
+    var telSt=STATUS.map(function(){return 0;}), telSv=TEAM.map(function(){return 0;});
+    var gefilterd=actieveSv!==null||actiefFilter!==-1;
     punten.forEach(function(p){
       telSt[p.si]++;
-      if(p.sv!==null && p.si!==3) telSv[p.sv]++;
-      var n=nodes[p.id], col=STATUS[p.si].col;
-      var past = (actiefFilter===-1||p.si===actiefFilter) &&
-                 (actieveSv===null||p.sv===actieveSv);
-      n.dot.setAttribute("fill",col);
-      n.halo.setAttribute("fill",col);
-      n.g.setAttribute("opacity", past?1:0.17);
-      n.dot.setAttribute("r", past && (actieveSv!==null||actiefFilter!==-1) ? 5 : 4.1);
+      if(p.sv!==null&&p.si!==3) telSv[p.sv]++;
+      var past=(actiefFilter===-1||p.si===actiefFilter)&&(actieveSv===null||p.sv===actieveSv);
+      p.dot.setAttribute("fill",STATUS[p.si].col);
+      p.halo.setAttribute("fill",STATUS[p.si].col);
+      p.dot.setAttribute("opacity",past?1:.13);
+      p.dot.setAttribute("r",past&&gefilterd?5.8:4.6);
     });
-
-    telSt.forEach(function(v,i){
-      var e=statList.querySelector('[data-st="'+i+'"]'); if(e) e.textContent=v;
-    });
-    SURVEYORS.forEach(function(s){
-      var e=svList.querySelector('[data-ct="'+s.id+'"]'); if(e) e.textContent=telSv[s.id];
-    });
+    telSt.forEach(function(v,i){var e=statList.querySelector('[data-st="'+i+'"]');if(e)e.textContent=v;});
+    telSv.forEach(function(v,i){var e=svList.querySelector('[data-ct="'+i+'"]');if(e)e.textContent=v;});
 
     var klaar=telSt[3], tot=punten.length;
     document.getElementById("pct").textContent=Math.round(klaar/tot*100)+"%";
+    document.getElementById("pctSub").textContent=klaar+" van "+tot+" "+SC.eenheid+" — "+STATUS[3].label.toLowerCase();
     var track=document.getElementById("track"); track.innerHTML="";
-    STATUS.forEach(function(s,i){
-      if(!telSt[i])return;
+    [3,2,1,4,0].forEach(function(i){
+      if(!telSt[i]) return;
       var b=document.createElement("i");
-      b.style.width=(telSt[i]/tot*100)+"%"; b.style.background=s.col;
-      track.appendChild(b);
+      b.style.width=(telSt[i]/tot*100)+"%"; b.style.background=STATUS[i].col; track.appendChild(b);
     });
-    document.getElementById("kpiDag").textContent=Math.round(klaar*0.21);
-    document.getElementById("kpiUur").textContent=(klaar/tot*5.4).toFixed(1).replace(".",",");
-    document.getElementById("schema").textContent = klaar/tot>0.4 ? "ja" : "krap";
   }
 
-  /* ---------- live ---------- */
-  var feed=document.getElementById("feed");
-  function klok(){
-    var d=new Date();
-    return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
-  }
+  /* ======================================================================
+     LIVE: om de paar seconden schuift er een punt een status op
+     ====================================================================== */
+  function klok(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
   function tik(){
     var kand=punten.filter(function(p){return p.si<3;});
     if(!kand.length) return;
     var p=kand[Math.floor(Math.random()*kand.length)];
     p.si++;
-    if(p.sv===null) p.sv=Math.floor(Math.random()*SURVEYORS.length);
+    if(p.sv===null) p.sv=Math.floor(Math.random()*TEAM.length);
     p.tijd=klok();
     verf();
-
-    var n=nodes[p.id];
-    n.halo.setAttribute("opacity",.42); n.dot.setAttribute("r",6.4);
-    setTimeout(function(){ n.halo.setAttribute("opacity",0); n.dot.setAttribute("r",4.1); },760);
-
+    p.halo.setAttribute("opacity",.4); p.dot.setAttribute("r",7.4);
+    setTimeout(function(){p.halo.setAttribute("opacity",0); verf();},800);
     var s=STATUS[p.si];
     feed.innerHTML='<div class="feedline"><i class="swatch" style="background:'+s.col+'"></i>'+
-      '<span><b>'+SURVEYORS[p.sv].naam+'</b> zette '+p.adr+' op '+s.label.toLowerCase()+'</span>'+
+      '<span><b>'+TEAM[p.sv].naam+'</b> zette '+p.adr+' op '+s.label.toLowerCase()+'</span>'+
       '<span class="t">'+p.tijd+'</span></div>';
   }
 
@@ -595,15 +641,49 @@ footer a{color:inherit}
   setTimeout(tik,1400);
   setInterval(tik,3600);
 
-  /* ---------- thema ---------- */
-  var btn=document.getElementById("themeBtn");
-  try{ var t=localStorage.getItem("mapster-theme"); if(t) document.documentElement.dataset.theme=t; }catch(e){}
-  btn.addEventListener("click",function(){
-    var nu=document.documentElement.dataset.theme ||
-      (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
-    var nieuw = nu==="dark"?"light":"dark";
+  /* ======================================================================
+     ZOOMEN EN SLEPEN
+     ====================================================================== */
+  var view={x:0,y:0,w:W}, sleept=false, start=null;
+  function zet(){
+    view.w=Math.max(360,Math.min(W,view.w));
+    var h=view.w*H/W;
+    view.x=Math.max(0,Math.min(W-view.w,view.x));
+    view.y=Math.max(0,Math.min(H-h,view.y));
+    map.setAttribute("viewBox",view.x+" "+view.y+" "+view.w+" "+h);
+  }
+  function zoom(f,cx,cy){
+    var m=map.getScreenCTM(), px=(cx-m.e)/m.a, py=(cy-m.f)/m.d;
+    var nw=Math.max(360,Math.min(W,view.w*f)), k=nw/view.w;
+    view.x=px-(px-view.x)*k; view.y=py-(py-view.y)*k; view.w=nw; zet();
+  }
+  map.addEventListener("wheel",function(ev){
+    ev.preventDefault(); tip.style.opacity=0; zoom(ev.deltaY>0?1.18:1/1.18,ev.clientX,ev.clientY);
+  },{passive:false});
+  map.addEventListener("mousedown",function(ev){
+    start={cx:ev.clientX,cy:ev.clientY,x:view.x,y:view.y,s:map.getScreenCTM().a};
+  });
+  window.addEventListener("mousemove",function(ev){
+    if(!start) return;
+    var dx=ev.clientX-start.cx, dy=ev.clientY-start.cy;
+    if(!sleept&&Math.abs(dx)+Math.abs(dy)<4) return;
+    sleept=true; map.classList.add("sleep"); tip.style.opacity=0;
+    view.x=start.x-dx/start.s; view.y=start.y-dy/start.s; zet();
+  });
+  window.addEventListener("mouseup",function(){
+    start=null; map.classList.remove("sleep"); setTimeout(function(){sleept=false;},0);
+  });
+  function midden(f){var r=map.getBoundingClientRect(); zoom(f,r.left+r.width/2,r.top+r.height/2);}
+  document.getElementById("zIn").addEventListener("click",function(){midden(1/1.4);});
+  document.getElementById("zUit").addEventListener("click",function(){midden(1.4);});
+
+  /* ======================================================================
+     THEMA
+     ====================================================================== */
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    var nieuw=document.documentElement.dataset.theme==="dark"?"light":"dark";
     document.documentElement.dataset.theme=nieuw;
-    try{ localStorage.setItem("mapster-theme",nieuw); }catch(e){}
+    try{localStorage.setItem("mapster-theme",nieuw);}catch(e){}
   });
 })();
 </script>
