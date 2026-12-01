@@ -539,7 +539,7 @@ body.geenlagen .lagen{display:none}
   var ring=el("polygon",{class:"ring",points:pts(RUIM)}); L.gebied.appendChild(ring);
   ZONES.forEach(function(Z){ Z.el=el("polygon",{class:"zone",points:pts(Z.p)}); L.gebied.appendChild(Z.el); Z.c=zwaartepunt(Z.p); });
   L.boven.appendChild(el("polygon",{class:"rand",points:pts(RUIM)}));
-  defs.appendChild(el("path",{id:"gebiedTop",d:pad([RUIM[0],RUIM[1]])}));
+  defs.appendChild(el("path",{id:"gebiedTop",d:pad([RUIM[2],RUIM[3]])}));
   var gebiedTekst=el("text",{class:"gebiedlabel",dy:"-.9em"}), gebiedTp=el("textPath",{href:"#gebiedTop",startOffset:"50%"});
   gebiedTekst.appendChild(gebiedTp); L.boven.appendChild(gebiedTekst);
   var GEBIEDOBJ={soort:"gebied",el:ring};
@@ -777,6 +777,9 @@ body.geenlagen .lagen{display:none}
     var bbox=[UIT.x0+Math.min.apply(0,xs)-1,UIT.y1-Math.max.apply(0,ys)-1,UIT.x0+Math.max.apply(0,xs)+1,UIT.y1-Math.min.apply(0,ys)+1];
     g.adresP=haal("Adres",bbox,40).then(function(F){
       var in_=F.filter(function(f){var p=lok(f.geometry.coordinates);return inPoly(g.ring,p[0],p[1]);});
+      if(!in_.length){                         /* geen adrespunt in het gebouw: het dichtste binnen 12 m */
+        var bd=12; F.forEach(function(f){var p=lok(f.geometry.coordinates),d=Math.hypot(p[0]-g.cx,p[1]-g.cy); if(d<bd){bd=d;in_=[f];}});
+      }
       if(!in_.length) return;
       var uniek={}; in_.forEach(function(f){uniek[f.properties.STRAATNM+" "+f.properties.HUISNR]=1;});
       var lijst=Object.keys(uniek).sort();
@@ -990,7 +993,7 @@ body.geenlagen .lagen{display:none}
     $("projNaam").textContent=sc.project; $("kruimProj").textContent=sc.project;
     $("projCrumb").textContent=sc.type+" · "+sc.crumb+" · "+punten.length+" "+sc.eenheid;
     $("teamKop").textContent=sc.teamKop;
-    gebiedTp.textContent="PROJECT · "+sc.project.toUpperCase();
+    gebiedTp.textContent=sc.project.toUpperCase();
     THEMAS.forEach(function(th){ laag(th,sc.net.indexOf(th.id)>-1); });
 
     /* structuur: project > zones > wat eronder hangt */
