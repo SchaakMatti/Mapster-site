@@ -133,7 +133,7 @@ body[data-scherm="login"] .login, body[data-scherm="start"] .start{display:flex}
 .projecten{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; text-align:left}
 .pkaart{border:1px solid var(--ring); background:var(--solid); border-radius:14px; padding:14px 16px 13px; cursor:pointer; transition:transform .12s, box-shadow .12s}
 .pkaart:hover{transform:translateY(-2px); box-shadow:0 14px 30px -18px var(--shadow)}
-.pkaart .top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.pkaart .kopje{display:flex; align-items:center; justify-content:space-between; gap:8px}
 .pkaart b{font-size:14.5px; font-weight:600}
 .pkaart small{display:block; color:var(--muted); font-size:11.5px; margin:1px 0 10px}
 .pkaart .pct{float:right; font-weight:600; font-size:12px; font-variant-numeric:tabular-nums}
@@ -429,12 +429,12 @@ body.geenlagen .lagen{display:none}
   var API="https://geo.api.vlaanderen.be/GRB/ogc/features/collections/", CRS="http://www.opengis.net/def/crs/EPSG/0/31370";
   var UIT={x0:133570,y0:205950,x1:134530,y1:206560};
   var W=UIT.x1-UIT.x0, H=UIT.y1-UIT.y0;
-  var GEBIED_L72=/*GEBIED*/[[133905,206425],[134345,206430],[134350,206140],[134075,206095],[133900,206140]]/*GEBIED*/;
-  var ZONES_L72=/*ZONES*/[
-    {naam:"Zone West",   p:[[133905,206425],[134095,206427],[134075,206095],[133900,206140]], mix:[.04,.08,.10,.74,.04]},
-    {naam:"Zone Midden", p:[[134095,206427],[134215,206428],[134215,206118],[134075,206095]], mix:[.12,.30,.30,.22,.06]},
-    {naam:"Zone Oost",   p:[[134215,206428],[134345,206430],[134350,206140],[134215,206118]], mix:[.52,.34,.08,.04,.02]}
-  ]/*ZONES*/;
+  var GEBIED_L72=[[133999,206284],[133941,206314],[133964,206402],[134135,206412],[134326,206382],[134305,206273],[134290,206190],[134220,206157],[134178,206140],[134091,206124],[134012,206143],[134011,206204]];
+  var ZONES_L72=[
+    {naam:"Zone Noordwest", p:[[133941,206314],[133964,206402],[134135,206412],[134113,206275],[133999,206284]], mix:[.04,.08,.10,.74,.04]},
+    {naam:"Zone Oost",      p:[[134113,206275],[134135,206412],[134326,206382],[134305,206273],[134290,206190],[134220,206157],[134178,206140],[134091,206124]], mix:[.12,.30,.30,.22,.06]},
+    {naam:"Zone Zuidwest",  p:[[133999,206284],[134113,206275],[134091,206124],[134012,206143],[134011,206204]], mix:[.52,.34,.08,.04,.02]}
+  ];
   function lx(X){return X-UIT.x0;} function ly(Y){return UIT.y1-Y;}
   function lok(p){return [lx(p[0]),ly(p[1])];}
   var GEBIED=GEBIED_L72.map(lok);
@@ -514,7 +514,7 @@ body.geenlagen .lagen{display:none}
   function zwaartepunt(P){var x=0,y=0;P.forEach(function(q){x+=q[0];y+=q[1];});return [x/P.length,y/P.length];}
   function oppervlak(P){var a=0;for(var i=0;i<P.length;i++){var p=P[i],q=P[(i+1)%P.length];a+=p[0]*q[1]-q[0]*p[1];}return Math.abs(a)/2;}
 
-  var RUIM=verruim(GEBIED,6);
+  var RUIM=verruim(GEBIED,30);            /* beide straatkanten horen bij het project */
 
   /* ======================================================================
      KAART: lagen in vaste volgorde
@@ -539,7 +539,6 @@ body.geenlagen .lagen{display:none}
   var ring=el("polygon",{class:"ring",points:pts(RUIM)}); L.gebied.appendChild(ring);
   ZONES.forEach(function(Z){ Z.el=el("polygon",{class:"zone",points:pts(Z.p)}); L.gebied.appendChild(Z.el); Z.c=zwaartepunt(Z.p); });
   L.boven.appendChild(el("polygon",{class:"rand",points:pts(RUIM)}));
-  ZONES.forEach(function(Z){ L.boven.appendChild(el("polygon",{class:"zonelijn",points:pts(Z.p)})); });
   defs.appendChild(el("path",{id:"gebiedTop",d:pad([RUIM[0],RUIM[1]])}));
   var gebiedTekst=el("text",{class:"gebiedlabel",dy:"-.9em"}), gebiedTp=el("textPath",{href:"#gebiedTop",startOffset:"50%"});
   gebiedTekst.appendChild(gebiedTp); L.boven.appendChild(gebiedTekst);
@@ -1101,7 +1100,7 @@ body.geenlagen .lagen{display:none}
     SCENARIOS.forEach(function(sc,i){
       var pct=klaar?klem(basis+[0,-9,14,-21][i],3,96):0;
       var b=document.createElement("div"); b.className="pkaart"; b.tabIndex=0;
-      b.innerHTML='<div class="top"><b>'+esc(sc.project)+'</b><span class="badge">'+sc.type+'</span></div>'+
+      b.innerHTML='<div class="kopje"><b>'+esc(sc.project)+'</b><span class="badge">'+sc.type+'</span></div>'+
         '<small>'+sc.crumb+' · '+(klaar?punten.length+" "+sc.eenheid:"laden…")+' · '+sc.team.length+' '+sc.teamKop.toLowerCase()+'<span class="pct">'+pct+'%</span></small>'+
         '<div class="track"><i style="width:'+pct+'%;background:var(--c-klaar)"></i></div>';
       b.addEventListener("click",function(){ pasToe(sc); scherm("kaart"); });
