@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/demo/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/demo/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/demo/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapster</title>
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("mapster-theme"); } catch (e) {}
+        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <script type="module" crossorigin src="/demo/assets/index-Bi__B9B9.js"></script>
+    <link rel="modulepreload" crossorigin href="/demo/assets/react-B9KliI8g.js">
+    <link rel="stylesheet" crossorigin href="/demo/assets/index-DJJAt19v.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

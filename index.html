@@ -2,24 +2,21 @@
 <html lang="nl">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mapster</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mapster</title>
-    <script>
-      (function () {
-        var t = null;
-        try { t = localStorage.getItem("mapster-theme"); } catch (e) {}
-        if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.dataset.theme = t;
-      })();
-    </script>
-    <script type="module" crossorigin src="/assets/index-CpGoUWBL.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/react-B9KliI8g.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CCrtSJIk.css">
+    <link rel="canonical" href="https://app.mapster.be/" />
+    <!-- mapster.be stuurt door naar de app; de demo staat op /demo/ -->
+    <meta http-equiv="refresh" content="0; url=https://app.mapster.be/" />
+    <script>location.replace('https://app.mapster.be/' + location.search + location.hash)</script>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 15px/1.5 system-ui, sans-serif; color: #55544f; background: #f3f3f2; }
+      a { color: #0670c8; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <p><a href="https://app.mapster.be/">Mapster</a> · <a href="/demo/">Demo</a></p>
   </body>
 </html>

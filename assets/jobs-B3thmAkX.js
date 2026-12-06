@@ -1,1 +1,0 @@
-import{C as e}from"./index-CpGoUWBL.js";var t=[`open`,`busy`,`done`],n=e=>e!==null&&e!==`viewer`,r=e=>e===`admin`||e===`engineer`||e===`manager`,i=(e,t)=>`${e}:${t}`,a=t=>e.listJobs(t),o=t=>e.listJobsOf(t),s=(t,n,r)=>e.setJob(t,n,r),c=t=>e.listMembers(t);export{a,s as c,i,r as n,o,n as r,c as s,t};
